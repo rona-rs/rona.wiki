@@ -1,0 +1,87 @@
+# Installation Guide
+
+This guide will help you install Rona on your system.
+
+## Prerequisites
+
+- Rust 2021 edition or later
+- Git 2.0 or later
+
+## Installation Methods
+
+### Using Cargo (Recommended)
+
+The easiest way to install Rona is using Cargo:
+
+```bash
+cargo install rona
+```
+
+### Building from Source
+
+1. Clone the repository:
+```bash
+git clone https://github.com/tomPlanche/rona.git
+cd rona
+```
+
+2. Build the project:
+```bash
+cargo build --release
+```
+
+3. The binary will be available at `target/release/rona`
+
+## Initial Setup
+
+After installation, you need to initialize Rona with your preferred editor:
+
+```bash
+# Initialize with Vim
+rona init vim
+
+# Initialize with Zed
+rona init zed
+
+# Initialize with default editor (nano)
+rona init
+```
+
+## Shell Completion
+
+Rona supports auto-completion for multiple shells. To set up shell completion:
+
+### Fish Shell
+```bash
+rona completion fish > ~/.config/fish/completions/rona.fish
+```
+
+### Bash
+```bash
+rona completion bash >> ~/.bashrc
+source ~/.bashrc
+```
+
+### Zsh
+```bash
+rona completion zsh >> ~/.zshrc
+```
+
+### PowerShell
+```powershell
+rona completion powershell | Out-File -Append $PROFILE
+```
+
+## Verification
+
+To verify your installation, run:
+
+```bash
+rona --version
+```
+
+## Next Steps
+
+- Check out the [Features](Features) page to learn about Rona's capabilities
+- Read the [Usage Guide](Usage-Guide) to get started with Rona
+- Explore the [Command Reference](Command-Reference) for detailed command information 

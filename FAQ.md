@@ -1,0 +1,208 @@
+# Frequently Asked Questions
+
+This page answers common questions about Rona. If you don't find your question here, please check the [GitHub Issues](https://github.com/tomPlanche/rona/issues) or create a new one.
+
+## Installation
+
+### How do I install Rona?
+
+The easiest way to install Rona is using Cargo:
+```bash
+cargo install rona
+```
+
+For more details, see the [Installation](Installation) guide.
+
+### What are the system requirements?
+
+- Rust 2021 edition or later
+- Git 2.0 or later
+- A supported shell (Bash, Fish, Zsh, or PowerShell)
+
+### How do I update Rona?
+
+To update Rona to the latest version:
+```bash
+cargo install rona --force
+```
+
+## Usage
+
+### How do I initialize Rona?
+
+Initialize Rona with your preferred editor:
+```bash
+# Initialize with Vim
+rona init vim
+
+# Initialize with Zed
+rona init zed
+
+# Initialize with default editor (nano)
+rona init
+```
+
+### How do I stage files with exclusions?
+
+Use the `-a` flag with patterns:
+```bash
+# Exclude Rust files
+rona -a "*.rs"
+
+# Exclude multiple file types
+rona -a "*.rs" "*.tmp" "*.log"
+```
+
+### How do I generate a commit message?
+
+Use the `-g` flag:
+```bash
+# Standard mode
+rona -g
+
+# Interactive mode
+rona -g -i
+```
+
+### How do I commit and push?
+
+Use the `-c` and `-p` flags:
+```bash
+# Commit
+rona -c
+
+# Commit and push
+rona -c -p
+```
+
+## Configuration
+
+### How do I change the default editor?
+
+Use the `set-editor` command:
+```bash
+rona set-editor vim
+```
+
+### How do I set up shell completion?
+
+See the [Shell Integration](Shell-Integration) guide for detailed instructions for your shell.
+
+### How do I configure file patterns?
+
+Create a `.commitignore` file in your repository root with patterns to exclude.
+
+## Troubleshooting
+
+### Editor not opening
+
+1. Check if the editor is properly configured:
+```bash
+rona set-editor vim
+```
+
+2. Verify the editor is installed
+3. Try using a different editor
+
+### Pattern exclusion not working
+
+1. Verify pattern syntax
+2. Check for typos
+3. Ensure patterns are properly quoted
+
+### Commit message issues
+
+1. Check file permissions
+2. Verify editor configuration
+3. Try interactive mode
+
+## Development
+
+### How do I contribute?
+
+See the [Contributing](Contributing) guide for detailed instructions.
+
+### How do I run tests?
+
+```bash
+cargo test
+```
+
+### How do I build from source?
+
+```bash
+git clone https://github.com/tomPlanche/rona.git
+cd rona
+cargo build --release
+```
+
+## Common Issues
+
+### Permission Denied
+
+If you get a permission denied error:
+1. Check file permissions
+2. Verify you have write access
+3. Try running with sudo (if appropriate)
+
+### Command Not Found
+
+If Rona is not found:
+1. Verify installation
+2. Check PATH environment
+3. Reinstall if necessary
+
+### Editor Issues
+
+If you have editor-related issues:
+1. Check editor installation
+2. Verify editor configuration
+3. Try a different editor
+
+## Best Practices
+
+### Commit Messages
+
+- Use clear and descriptive messages
+- Follow conventional commit format
+- Reference issue numbers when applicable
+
+### File Staging
+
+- Use specific patterns for exclusion
+- Review staged files before committing
+- Keep exclusion patterns in version control
+
+### Branch Management
+
+- Use feature branches for new features
+- Keep branches up to date with main
+- Delete branches after merging
+
+## Getting Help
+
+### Where can I get help?
+
+- Check the [GitHub Issues](https://github.com/tomPlanche/rona/issues)
+- Join the community
+- Ask for help in issues
+
+### How do I report a bug?
+
+1. Check if the bug is already reported
+2. Create a new issue
+3. Provide detailed information
+4. Include reproduction steps
+
+### How do I request a feature?
+
+1. Check if the feature is already requested
+2. Create a new issue
+3. Describe the feature
+4. Explain the use case
+
+## Next Steps
+
+- Check the [Usage Guide](Usage-Guide) for practical examples
+- Explore the [Command Reference](Command-Reference) for detailed command information
+- Visit the [Contributing](Contributing) guide to help improve Rona 
