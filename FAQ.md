@@ -64,6 +64,12 @@ rona -g
 rona -g -i
 ```
 
+Interactive mode details (`-g -i`):
+- Shows the commit type selector (uses configured types or defaults)
+- Prompts once for a single commit message
+- Generates a clean format like: `[commit_nb] (type on branch) message`
+- Saves directly to `commit_message.md` without file details
+
 ### How do I commit and push?
 
 Use the `-c` and `-p` flags:
@@ -73,7 +79,21 @@ rona -c
 
 # Commit and push
 rona -c -p
+
+# Create an unsigned commit (explicitly disable signing)
+rona -c -u
+# or
+rona -c --unsigned
+
+# Unsigned commit with push
+rona -c -u -p
+
+# Preview (dry run) what would be committed
+rona -c --dry-run
 ```
+
+Notes:
+- By default, Rona auto-detects GPG availability and signs commits if possible. Use `-u`/`--unsigned` to disable signing explicitly.
 
 ## Configuration
 
@@ -91,6 +111,19 @@ See the [Shell Integration](Shell-Integration) guide for detailed instructions f
 ### How do I configure file patterns?
 
 Create a `.commitignore` file in your repository root with patterns to exclude.
+
+### Where is the configuration file located?
+
+Rona reads configuration from:
+- Project-level: `.rona.toml` (in your repository root)
+- User-level: `~/.config/rona.toml`
+
+### What are the default commit types?
+
+Default types:
+- `feat`, `fix`, `docs`, `test`, `chore`
+
+You can customize the list in `.rona.toml` or `~/.config/rona.toml`.
 
 ## Troubleshooting
 

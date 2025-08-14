@@ -45,6 +45,9 @@ rona init zed
 
 # Initialize with default editor (nano)
 rona init
+
+# Initialize with VS Code (waits for editor to close)
+rona init "code --wait"
 ```
 
 ## Shell Completion

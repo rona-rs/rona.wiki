@@ -24,9 +24,31 @@ rona -a "*.rs" "*.tmp"  # Exclude Rust and temporary files
 Commit changes using prepared message.
 
 ```bash
-rona commit [extra args]
+rona commit [OPTIONS] [extra args]
 # or
-rona -c [-p | --push] [extra args]
+rona -c [-p | --push] [-u | --unsigned] [--dry-run] [extra args]
+```
+
+Default behavior:
+- Automatically detects GPG availability and signs commits if possible.
+  - Use `-u`/`--unsigned` to explicitly disable signing.
+
+Examples:
+```bash
+# Auto-detected signing (default behavior)
+rona -c
+
+# Explicitly unsigned commit
+rona -c -u
+
+# Commit and push (with auto-detected signing)
+rona -c -p
+
+# Explicitly unsigned commit with push
+rona -c -u -p
+
+# Preview (dry run) what would be committed
+rona -c --dry-run
 ```
 
 ### `completion`
@@ -70,12 +92,18 @@ rona -g
 rona -g -i
 ```
 
+Interactive mode details (`-g -i`):
+- Shows the commit type selector (using configured types or defaults)
+- Prompts once for a single commit message
+- Generates a clean format like: `[commit_nb] (type on branch) message`
+- Saves directly to `commit_message.md` without file details
+
 ### `init` (`-i`)
 
 Initialize Rona configuration.
 
 ```bash
-rona init [editor]  # The editor to use for commit messages [vim, zed] (default: nano)
+rona init [editor]  # Any command-line editor (default: nano). Examples: vim, zed, "code --wait"
 ```
 
 ### `list-status` (`-l`)
@@ -103,7 +131,7 @@ rona -p [extra args]
 Set the default editor for commit messages.
 
 ```bash
-rona set-editor <editor>  # The editor to use for commit messages [vim, zed], no default here
+rona set-editor <editor>  # Any command-line editor (vim, zed, "code --wait", etc.)
 ```
 
 ### `help` (`-h`)
@@ -173,7 +201,7 @@ rona -c --amend
 
 - `commit_message.md`: Commit message template
 - `.commitignore`: File patterns to ignore
-- `.rona/config`: Rona configuration file
+- `.rona.toml` (project) or `~/.config/rona.toml` (user): Rona configuration file
 
 ## Next Steps
 

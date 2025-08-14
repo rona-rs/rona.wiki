@@ -28,6 +28,7 @@ rona -a "target/" "node_modules/"
 - Automatic file change tracking
 - Commit message templates
 - Support for conventional commits
+- Auto-detected GPG commit signing by default (can be disabled with `--unsigned`)
 
 ```bash
 # Generate commit message template
@@ -54,19 +55,19 @@ rona -c -p origin main
 
 ### 🎯 Interactive Commit Type Selection
 
-- Predefined commit types
-- Custom commit type support
+- Predefined commit types (defaults)
+- Custom commit type support via configuration
 - Type-based message templates
 - Commit type validation
 
-Available commit types:
+Default commit types:
 - feat: New feature
 - fix: Bug fix
 - docs: Documentation changes
-- style: Code style changes
-- refactor: Code refactoring
 - test: Adding or modifying tests
 - chore: Maintenance tasks
+
+Additional types (such as `style`, `refactor`) can be enabled by configuring them in `.rona.toml` or `~/.config/rona.toml`.
 
 ### 🛠 Multi-Shell Completion
 

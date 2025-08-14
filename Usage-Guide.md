@@ -54,6 +54,11 @@ This will:
 2. Create/update commit_message.md
 3. Either open your configured editor (default) or prompt for simple input (-i)
 
+Interactive mode details (`-g -i`):
+- Prompts for a single commit message after you select a type
+- Produces a simplified line like `[commit_nb] (type on branch) message`
+- Saves directly to `commit_message.md` without listing file details
+
 ### 4. Commit and Push
 
 Commit your changes and push to the remote repository:
@@ -67,7 +72,21 @@ rona -c -p
 
 # Commit with additional Git arguments
 rona -c --no-verify
+
+# Create an unsigned commit (explicitly disable signing)
+rona -c -u
+# or
+rona -c --unsigned
+
+# Unsigned commit with push
+rona -c -u -p
+
+# Preview (dry run) what would be committed
+rona -c --dry-run
 ```
+
+Notes:
+- By default, Rona auto-detects GPG availability and signs commits if possible. Use `-u`/`--unsigned` to disable signing explicitly.
 
 ## Advanced Usage
 
