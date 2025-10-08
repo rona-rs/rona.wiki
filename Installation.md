@@ -83,6 +83,22 @@ To verify your installation, run:
 rona --version
 ```
 
+## Configuration Notes
+
+### Config File Locations
+
+Rona supports multiple configuration locations:
+- **Project-level:** `.rona.toml` in your project root
+- **Global:** `~/.config/rona.toml`
+- **Legacy (backward compatible):** `~/.config/rona/config.toml`
+
+Configuration files use TOML format and can customize:
+- Editor preferences
+- Commit types
+- Commit message templates
+
+See the [Usage Guide](Usage-Guide#configuration) for detailed configuration examples.
+
 ## Next Steps
 
 - Check out the [Features](Features) page to learn about Rona's capabilities

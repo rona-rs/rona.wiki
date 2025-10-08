@@ -21,8 +21,10 @@ Rona simplifies common Git operations and provides additional functionality for 
 - 🚀 Intelligent file staging with pattern exclusion
 - 📝 Structured commit message generation
 - 🔄 Streamlined push operations
-- 🎯 Interactive commit type selection
+- 🎯 Interactive commit type selection with customizable types
+- 🎨 Customizable commit message templates
 - 🛠 Multi-shell completion support
+- ⚙️ Flexible configuration system (global and project-level)
 
 ## Getting Started
 

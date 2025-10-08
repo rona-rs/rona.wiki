@@ -57,18 +57,31 @@ rona -a "*.rs" "*.tmp" "*.log"
 
 Use the `-g` flag:
 ```bash
-# Standard mode
+# Standard mode (opens editor)
 rona -g
 
-# Interactive mode
+# Interactive mode (input in terminal)
 rona -g -i
+
+# Without commit number
+rona -g -n
+
+# Interactive without commit number
+rona -g -i -n
+
+# Preview what would be generated
+rona -g --dry-run
 ```
 
-Interactive mode details (`-g -i`):
+**Interactive mode details (`-g -i`):**
 - Shows the commit type selector (uses configured types or defaults)
 - Prompts once for a single commit message
-- Generates a clean format like: `[commit_nb] (type on branch) message`
+- Uses your configured template or default: `[commit_nb] (type on branch) message`
 - Saves directly to `commit_message.md` without file details
+
+**No commit number mode (`-g -n`):**
+- Excludes the `{commit_number}` variable from the template
+- Works with both editor and interactive modes
 
 ### How do I commit and push?
 
@@ -114,16 +127,61 @@ Create a `.commitignore` file in your repository root with patterns to exclude.
 
 ### Where is the configuration file located?
 
-Rona reads configuration from:
-- Project-level: `.rona.toml` (in your repository root)
-- User-level: `~/.config/rona.toml`
+Rona reads configuration from multiple locations (in order of priority):
+1. Project-level: `.rona.toml` (in your repository root) - **highest priority**
+2. User-level: `~/.config/rona.toml`
+3. Legacy path: `~/.config/rona/config.toml` (supported for backward compatibility)
+4. Built-in defaults - **lowest priority**
 
 ### What are the default commit types?
 
 Default types:
 - `feat`, `fix`, `docs`, `test`, `chore`
 
-You can customize the list in `.rona.toml` or `~/.config/rona.toml`.
+You can customize the list in `.rona.toml` or `~/.config/rona.toml`:
+
+```toml
+commit_types = ["feat", "fix", "docs", "test", "chore", "refactor", "style", "perf"]
+```
+
+### How do I customize commit message templates?
+
+Add a `template` field to your `.rona.toml` or `~/.config/rona.toml`:
+
+```toml
+# Default template
+template = "[{commit_number}] ({commit_type} on {branch_name}) {message}"
+
+# Simple format
+template = "{commit_type}: {message}"
+
+# With timestamp
+template = "[{date} {time}] {commit_type}: {message}"
+```
+
+**Available variables:**
+- `{commit_number}`, `{commit_type}`, `{branch_name}`, `{message}`, `{date}`, `{time}`, `{author}`, `{email}`
+
+### How do I use dry-run mode?
+
+Most commands support `--dry-run` to preview changes without executing them:
+
+```bash
+# Preview what would be staged
+rona -a "*.rs" --dry-run
+
+# Preview commit message generation
+rona -g --dry-run
+
+# Preview what would be committed
+rona -c --dry-run
+
+# Preview what would be pushed
+rona -p --dry-run
+
+# Preview config initialization
+rona init vim --dry-run
+```
 
 ## Troubleshooting
 

@@ -69,6 +69,38 @@ Default commit types:
 
 Additional types (such as `style`, `refactor`) can be enabled by configuring them in `.rona.toml` or `~/.config/rona.toml`.
 
+### 🎨 Template Configuration
+
+- Customizable commit message templates
+- Support for multiple template variables
+- Flexible formatting options
+- Per-project or global templates
+
+Available template variables:
+- `{commit_number}` - Incremental commit number
+- `{commit_type}` - Selected commit type (feat, fix, etc.)
+- `{branch_name}` - Current branch name
+- `{message}` - Your commit message
+- `{date}` - Current date (YYYY-MM-DD)
+- `{time}` - Current time (HH:MM:SS)
+- `{author}` - Git author name
+- `{email}` - Git author email
+
+Example templates:
+```toml
+# Default template
+template = "[{commit_number}] ({commit_type} on {branch_name}) {message}"
+
+# Simple format
+template = "{commit_type}: {message}"
+
+# With timestamp
+template = "[{date}] {commit_type}: {message}"
+
+# With author info
+template = "{commit_type}: {message} by {author}"
+```
+
 ### 🛠 Multi-Shell Completion
 
 - Bash completion
@@ -90,9 +122,10 @@ Additional types (such as `style`, `refactor`) can be enabled by configuring the
 ### Configuration
 
 - Custom editor support
-- Shell-specific settings
-- Pattern configuration
-- Commit message templates
+- Custom commit types
+- Template configuration
+- Project-level and global settings
+- Backward compatibility with old config paths
 
 ### Development Tools
 

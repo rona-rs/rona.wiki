@@ -9,14 +9,21 @@ This page provides a comprehensive reference for all Rona commands and their opt
 Add files to Git staging while excluding specified patterns.
 
 ```bash
-rona add-with-exclude <pattern(s)>
+rona add-with-exclude <pattern(s)> [--dry-run]
 # or
-rona -a <pattern(s)>
+rona -a <pattern(s)> [--dry-run]
 ```
 
-**Example:**
+**Options:**
+- `--dry-run` - Preview what files would be added without actually staging them
+
+**Examples:**
 ```bash
-rona -a "*.rs" "*.tmp"  # Exclude Rust and temporary files
+# Exclude Rust and temporary files
+rona -a "*.rs" "*.tmp"
+
+# Preview what would be staged
+rona -a "*.rs" --dry-run
 ```
 
 ### `commit` (`-c`)
@@ -71,9 +78,9 @@ rona completion fish > ~/.config/fish/completions/rona.fish
 Generate or update commit message template.
 
 ```bash
-rona generate [--interactive]
+rona generate [--interactive] [--no-commit-number] [--dry-run]
 # or
-rona -g [-i | --interactive]
+rona -g [-i | --interactive] [-n | --no-commit-number] [--dry-run]
 ```
 
 **Features:**
@@ -82,6 +89,8 @@ rona -g [-i | --interactive]
 - Automatic file change tracking
 - **Interactive mode:** Input commit message directly in terminal (`-i` flag)
 - **Editor mode:** Opens in configured editor (default behavior)
+- **No commit number:** Exclude commit number from message (`-n` flag)
+- **Dry run:** Preview what would be generated without creating files (`--dry-run`)
 
 **Examples:**
 ```bash
@@ -90,6 +99,15 @@ rona -g
 
 # Interactive mode: Input message directly in terminal
 rona -g -i
+
+# Without commit number
+rona -g -n
+
+# Interactive mode without commit number
+rona -g -i -n
+
+# Preview what would be generated
+rona -g --dry-run
 ```
 
 Interactive mode details (`-g -i`):
@@ -98,12 +116,29 @@ Interactive mode details (`-g -i`):
 - Generates a clean format like: `[commit_nb] (type on branch) message`
 - Saves directly to `commit_message.md` without file details
 
+No commit number mode (`-g -n`):
+- Excludes the `{commit_number}` variable from the template
+- Useful for projects that don't track commit numbers
+- Works with both interactive and editor modes
+
 ### `init` (`-i`)
 
 Initialize Rona configuration.
 
 ```bash
-rona init [editor]  # Any command-line editor (default: nano). Examples: vim, zed, "code --wait"
+rona init [editor] [--dry-run]  # Any command-line editor (default: nano). Examples: vim, zed, "code --wait"
+```
+
+**Options:**
+- `--dry-run` - Preview what config file would be created without actually creating it
+
+**Examples:**
+```bash
+# Initialize with vim
+rona init vim
+
+# Preview initialization
+rona init vim --dry-run
 ```
 
 ### `list-status` (`-l`)
@@ -121,9 +156,24 @@ rona -l
 Push committed changes to remote repository.
 
 ```bash
-rona push [extra args]
+rona push [--dry-run] [extra args]
 # or
-rona -p [extra args]
+rona -p [--dry-run] [extra args]
+```
+
+**Options:**
+- `--dry-run` - Preview what would be pushed without actually pushing
+
+**Examples:**
+```bash
+# Push to default remote
+rona -p
+
+# Preview what would be pushed
+rona -p --dry-run
+
+# Push with git options
+rona -p --force origin main
 ```
 
 ### `set-editor` (`-s`)
@@ -131,7 +181,19 @@ rona -p [extra args]
 Set the default editor for commit messages.
 
 ```bash
-rona set-editor <editor>  # Any command-line editor (vim, zed, "code --wait", etc.)
+rona set-editor <editor> [--dry-run]  # Any command-line editor (vim, zed, "code --wait", etc.)
+```
+
+**Options:**
+- `--dry-run` - Preview what would be changed without modifying config
+
+**Examples:**
+```bash
+# Set editor to vim
+rona set-editor vim
+
+# Preview editor change
+rona set-editor vim --dry-run
 ```
 
 ### `help` (`-h`)
@@ -148,19 +210,22 @@ rona -h
 
 ### Global Options
 
-- `--version`: Display version information
-- `--verbose`: Enable verbose output
-- `--debug`: Enable debug mode
-- `--no-color`: Disable colored output
+- `--version` or `-V`: Display version information
+- `--verbose` or `-v`: Enable verbose output (shows detailed operation information)
+- `--config <PATH>`: Use custom config file path instead of default
 
-### Commit Options
+### Commit Options (passed through to git)
+
+When using `rona -c [extra args]`, you can pass additional Git commit options:
 
 - `--no-verify`: Skip pre-commit hooks
 - `--amend`: Amend the previous commit
 - `--no-edit`: Use the previous commit message
 - `--signoff`: Add Signed-off-by line
 
-### Push Options
+### Push Options (passed through to git)
+
+When using `rona -p [extra args]`, you can pass additional Git push options:
 
 - `--force`: Force push changes
 - `--no-verify`: Skip pre-push hooks
@@ -191,17 +256,35 @@ rona -c -p --force
 rona -c --amend
 ```
 
-## Environment Variables
-
-- `RONA_EDITOR`: Set default editor
-- `RONA_NO_COLOR`: Disable colored output
-- `RONA_DEBUG`: Enable debug mode
-
 ## Configuration Files
 
-- `commit_message.md`: Commit message template
-- `.commitignore`: File patterns to ignore
-- `.rona.toml` (project) or `~/.config/rona.toml` (user): Rona configuration file
+- `commit_message.md`: Commit message template (generated by `rona -g`)
+- `.commitignore`: File patterns to ignore (generated by `rona -g`)
+- `.rona.toml` (project-level): Project-specific Rona configuration
+- `~/.config/rona.toml` (global): User-level Rona configuration
+- `~/.config/rona/config.toml` (legacy): Old config path (still supported for backward compatibility)
+
+### Configuration File Format
+
+Rona configuration files use TOML format and support the following options:
+
+```toml
+# Editor for commit messages (any command-line editor)
+editor = "vim"  # Examples: "nano", "zed", "code --wait", "emacs"
+
+# Custom commit types (defaults: feat, fix, docs, test, chore)
+commit_types = ["feat", "fix", "docs", "test", "chore", "refactor", "style"]
+
+# Template for commit message generation
+# Available variables: {commit_number}, {commit_type}, {branch_name}, {message}, {date}, {time}, {author}, {email}
+template = "[{commit_number}] ({commit_type} on {branch_name}) {message}"
+```
+
+**Configuration Precedence:**
+1. Project-level config (`.rona.toml`) - highest priority
+2. Global config (`~/.config/rona.toml`)
+3. Legacy global config (`~/.config/rona/config.toml`)
+4. Built-in defaults - lowest priority
 
 ## Next Steps
 

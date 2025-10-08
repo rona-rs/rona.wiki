@@ -47,6 +47,15 @@ rona -g
 
 # Interactive mode (input directly in terminal)
 rona -g -i
+
+# Without commit number
+rona -g -n
+
+# Interactive mode without commit number
+rona -g -i -n
+
+# Preview what would be generated
+rona -g --dry-run
 ```
 
 This will:
@@ -54,10 +63,16 @@ This will:
 2. Create/update commit_message.md
 3. Either open your configured editor (default) or prompt for simple input (-i)
 
-Interactive mode details (`-g -i`):
+**Interactive mode details (`-g -i`):**
 - Prompts for a single commit message after you select a type
-- Produces a simplified line like `[commit_nb] (type on branch) message`
+- Produces a formatted message using your configured template
+- Default format: `[commit_nb] (type on branch) message`
 - Saves directly to `commit_message.md` without listing file details
+
+**No commit number mode (`-g -n`):**
+- Excludes the commit number from the message
+- Useful for projects that don't need commit tracking
+- Works with both editor and interactive modes
 
 ### 4. Commit and Push
 
@@ -178,17 +193,58 @@ rona -g -i  # Select type and input message directly
 rona -c -p
 ```
 
+## Configuration
+
+### Template Customization
+
+Rona supports customizable commit message templates in your `.rona.toml` or `~/.config/rona.toml`:
+
+```toml
+# Custom template with variables
+template = "[{commit_number}] ({commit_type} on {branch_name}) {message}"
+
+# Or use a simpler format
+template = "{commit_type}: {message}"
+
+# Include date/time
+template = "[{date} {time}] {commit_type}: {message}"
+
+# Include author information
+template = "{commit_type}: {message} by {author} <{email}>"
+```
+
+**Available template variables:**
+- `{commit_number}` - Incremental commit number
+- `{commit_type}` - Selected commit type (feat, fix, etc.)
+- `{branch_name}` - Current branch name
+- `{message}` - Your commit message
+- `{date}` - Current date (YYYY-MM-DD)
+- `{time}` - Current time (HH:MM:SS)
+- `{author}` - Git author name
+- `{email}` - Git author email
+
+### Custom Commit Types
+
+You can customize the available commit types:
+
+```toml
+# Add custom types to your config
+commit_types = ["feat", "fix", "docs", "test", "chore", "refactor", "style", "perf"]
+```
+
 ## Best Practices
 
 1. **Commit Messages**
    - Use clear and descriptive messages
    - Follow conventional commit format
    - Reference issue numbers when applicable
+   - Customize templates to match your project's style
 
 2. **File Staging**
    - Use specific patterns for exclusion
    - Review staged files before committing
    - Keep exclusion patterns in version control
+   - Use `--dry-run` to preview changes
 
 3. **Branch Management**
    - Use feature branches for new features
@@ -199,6 +255,7 @@ rona -c -p
    - Set up shell completion
    - Configure your preferred editor
    - Use interactive mode for quick commits
+   - Leverage templates for consistent formatting
 
 ## Troubleshooting
 
