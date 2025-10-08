@@ -9,9 +9,24 @@ This guide will help you install Rona on your system.
 
 ## Installation Methods
 
-### Using Cargo (Recommended)
+### Using Homebrew (Recommended)
 
-The easiest way to install Rona is using Cargo:
+The easiest way to install Rona on macOS and Linux is via Homebrew:
+
+```bash
+brew install rona-rs/rona/rona
+```
+
+Or, if you prefer to tap explicitly:
+
+```bash
+brew tap rona-rs/rona
+brew install rona
+```
+
+### Using Cargo
+
+Alternatively, you can install via Cargo:
 
 ```bash
 cargo install rona
