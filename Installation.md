@@ -36,7 +36,7 @@ cargo install rona
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/tomPlanche/rona.git
+git clone https://github.com/rona-rs/rona.git
 cd rona
 ```
 

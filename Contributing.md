@@ -13,7 +13,7 @@ cd rona
 
 3. Add the upstream repository:
 ```bash
-git remote add upstream https://github.com/tomPlanche/rona.git
+git remote add upstream https://github.com/rona-rs/rona.git
 ```
 
 4. Create a new branch for your changes:

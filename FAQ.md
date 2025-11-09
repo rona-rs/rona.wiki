@@ -1,6 +1,6 @@
 # Frequently Asked Questions
 
-This page answers common questions about Rona. If you don't find your question here, please check the [GitHub Issues](https://github.com/tomPlanche/rona/issues) or create a new one.
+This page answers common questions about Rona. If you don't find your question here, please check the [GitHub Issues](https://github.com/rona-rs/rona/issues) or create a new one.
 
 ## Installation
 
@@ -222,7 +222,7 @@ cargo test
 ### How do I build from source?
 
 ```bash
-git clone https://github.com/tomPlanche/rona.git
+git clone https://github.com/rona-rs/rona.git
 cd rona
 cargo build --release
 ```
@@ -274,7 +274,7 @@ If you have editor-related issues:
 
 ### Where can I get help?
 
-- Check the [GitHub Issues](https://github.com/tomPlanche/rona/issues)
+- Check the [GitHub Issues](https://github.com/rona-rs/rona/issues)
 - Join the community
 - Ask for help in issues
 

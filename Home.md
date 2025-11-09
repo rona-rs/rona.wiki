@@ -32,7 +32,7 @@ To get started with Rona, check out the [Installation](Installation) guide and t
 
 ## Support
 
-For bugs, questions, and discussions, please use the [GitHub Issues](https://github.com/tomPlanche/rona/issues) page.
+For bugs, questions, and discussions, please use the [GitHub Issues](https://github.com/rona-rs/rona/issues) page.
 
 ## License
 
