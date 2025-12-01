@@ -195,6 +195,29 @@ rona -c -p
 
 ## Configuration
 
+### Creating Configuration Files
+
+Rona provides a convenient `config` command to create configuration files:
+
+```bash
+# Create local project configuration (.rona.toml)
+rona config local
+
+# Create global user configuration (~/.config/rona.toml)
+rona config global
+
+# Preview what would be created
+rona config local --dry-run
+```
+
+The `config` command will:
+- Create a configuration file with default settings
+- Set up the proper directory structure (creates ~/.config if needed for global config)
+- Notify you if a config file already exists
+- Provide a template you can customize with your preferred settings
+
+Once created, you can manually edit these files or use `rona set-editor <editor>` to change your editor preference.
+
 ### Template Customization
 
 Rona supports customizable commit message templates in your `.rona.toml` or `~/.config/rona.toml`:

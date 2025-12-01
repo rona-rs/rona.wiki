@@ -119,13 +119,24 @@ template = "{commit_type}: {message} by {author}"
 - Branch management
 - Remote repository handling
 
-### Configuration
+### Configuration Management
 
+- Easy configuration file creation with `config` command
+- Support for both local (.rona.toml) and global (~/.config/rona.toml) configuration
 - Custom editor support
 - Custom commit types
 - Template configuration
 - Project-level and global settings
 - Backward compatibility with old config paths
+- Automatic directory creation for configuration files
+
+```bash
+# Create local project config
+rona config local
+
+# Create global user config
+rona config global
+```
 
 ### Development Tools
 

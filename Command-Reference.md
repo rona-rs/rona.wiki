@@ -73,6 +73,39 @@ rona completion <shell>
 rona completion fish > ~/.config/fish/completions/rona.fish
 ```
 
+### `config`
+
+Manage configuration files (create or edit local or global configuration).
+
+```bash
+rona config <scope> [--dry-run]
+```
+
+**Scopes:**
+- `local` - Create/manage project-level configuration (.rona.toml in project root)
+- `global` - Create/manage user-level configuration (~/.config/rona.toml)
+
+**Options:**
+- `--dry-run` - Show what would be created without actually creating the config file
+
+**Examples:**
+```bash
+# Create local project configuration
+rona config local
+
+# Create global user configuration
+rona config global
+
+# Preview what would be created
+rona config local --dry-run
+```
+
+**Behavior:**
+- Creates a configuration file with default settings if it doesn't exist
+- If the file already exists, displays a message and suggests using `rona set-editor` to modify settings
+- Automatically creates parent directories if needed (for global config)
+- Generated config files use TOML format with default values for editor, commit types, and template
+
 ### `generate` (`-g`)
 
 Generate or update commit message template.
