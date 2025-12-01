@@ -107,6 +107,8 @@ Notes:
 
 ### Working with Multiple Branches
 
+#### Traditional Workflow
+
 ```bash
 # Create and switch to a new feature branch
 git checkout -b feature/new-feature
@@ -117,6 +119,71 @@ rona -c -p
 # Switch back to main and merge
 git checkout main
 git merge feature/new-feature
+```
+
+#### Using the Sync Command
+
+The `sync` command streamlines branch synchronization:
+
+```bash
+# Keep your feature branch up to date with main
+git checkout feature/my-feature
+rona sync
+
+# Sync using rebase for cleaner history
+rona sync -r
+
+# Sync from a different source branch (e.g., develop)
+rona sync -b develop
+
+# Create a new feature branch already synced with main
+rona sync -n feature/new-feature
+
+# Preview what sync will do before executing
+rona sync --dry-run
+
+# Verbose output to see each operation
+rona sync -v
+```
+
+#### Complete Feature Development with Sync
+
+```bash
+# Start a new feature with latest main changes
+rona sync -n feature/auth-system
+
+# Work on your feature
+rona -a "src/"
+rona -g -i
+rona -c -p
+
+# Later, sync with main to get latest updates
+rona sync
+
+# If you prefer rebase to maintain linear history
+rona sync -r
+
+# When done, merge back to main
+git checkout main
+git merge feature/auth-system
+```
+
+#### Multi-Branch Development Workflow
+
+```bash
+# Working on a feature branch, need to sync with develop
+git checkout feature/payment-system
+rona sync -b develop -r
+
+# Start another feature from develop
+rona sync -n feature/notifications -b develop
+
+# Keep both features updated
+git checkout feature/payment-system
+rona sync -b develop
+
+git checkout feature/notifications
+rona sync -b develop
 ```
 
 ### Handling Large Changes

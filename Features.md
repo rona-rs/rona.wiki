@@ -53,6 +53,31 @@ rona -c -p
 rona -c -p origin main
 ```
 
+### 🔀 Branch Synchronization
+
+- Automated branch synchronization workflow
+- Support for both merge and rebase strategies
+- Pull latest changes from source branch
+- Create new branches before syncing
+- Safe operations with dry-run mode
+
+```bash
+# Sync current branch with main
+rona sync
+
+# Sync using rebase instead of merge
+rona sync -r
+
+# Sync from a different source branch
+rona sync -b develop
+
+# Create a new branch and sync
+rona sync -n feature/new-work
+
+# Preview sync operations
+rona sync --dry-run
+```
+
 ### 🎯 Interactive Commit Type Selection
 
 - Predefined commit types (defaults)

@@ -229,6 +229,64 @@ rona set-editor vim
 rona set-editor vim --dry-run
 ```
 
+### `sync`
+
+Synchronize current branch with a source branch using merge or rebase strategy.
+
+```bash
+rona sync [OPTIONS]
+```
+
+**Options:**
+- `-b, --branch <BRANCH>` - Source branch to sync from (defaults to "main")
+- `-r, --rebase` - Use rebase instead of merge for synchronization
+- `-n, --new-branch <NAME>` - Create a new branch before syncing
+- `--dry-run` - Preview sync operations without making changes
+- `-v, --verbose` - Show detailed operation information
+
+**Behavior:**
+1. If `--new-branch` is specified, creates and switches to the new branch
+2. Switches to the source branch (default: "main")
+3. Pulls latest changes from remote
+4. Switches back to the target branch
+5. Merges (or rebases with `-r`) the source branch into the current branch
+
+**Examples:**
+```bash
+# Sync current branch with main (using merge)
+rona sync
+
+# Sync current branch with main (using rebase)
+rona sync -r
+
+# Sync from a different source branch
+rona sync -b develop
+
+# Sync from develop using rebase
+rona sync -b develop -r
+
+# Create a new branch and sync it with main
+rona sync -n feature/new-work
+
+# Create a new branch and sync with develop using rebase
+rona sync -n feature/new-work -b develop -r
+
+# Preview what would happen without making changes
+rona sync --dry-run
+
+# Verbose output showing all operations
+rona sync -v
+
+# Combine options for detailed preview
+rona sync -b develop -r --dry-run -v
+```
+
+**Use Cases:**
+- Keep feature branches up to date with main/develop
+- Start new feature branches with latest changes
+- Maintain clean git history with rebase strategy
+- Safely preview branch operations before executing
+
 ### `help` (`-h`)
 
 Display help information.
