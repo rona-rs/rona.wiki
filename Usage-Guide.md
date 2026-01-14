@@ -85,6 +85,12 @@ rona -c
 # Commit and push in one command
 rona -c -p
 
+# Auto-confirm commit without prompting
+rona -c -y
+
+# Copy commit message to clipboard
+rona -c --copy
+
 # Commit with additional Git arguments
 rona -c --no-verify
 
@@ -98,12 +104,59 @@ rona -c -u -p
 
 # Preview (dry run) what would be committed
 rona -c --dry-run
+
+# Verbose output showing detailed operations
+rona -v -c -p
 ```
 
 Notes:
 - By default, Rona auto-detects GPG availability and signs commits if possible. Use `-u`/`--unsigned` to disable signing explicitly.
+- The `--yes` flag skips confirmation prompts, useful for CI/CD workflows.
+- The `--copy` flag copies the commit message to your clipboard for reuse.
 
 ## Advanced Usage
+
+### Verbose Mode
+
+Enable verbose output to see detailed operation information:
+
+```bash
+# Verbose mode with any command
+rona -v -c -p
+
+# Verbose sync operation
+rona -v sync -r
+
+# Verbose file staging
+rona -v -a "src/"
+```
+
+Verbose mode is useful for:
+- Debugging unexpected behavior
+- Understanding what operations are being performed
+- Troubleshooting configuration issues
+- CI/CD pipeline debugging
+
+### Custom Configuration Files
+
+Use a custom configuration file instead of the default locations:
+
+```bash
+# Use a custom config file
+rona --config /path/to/custom.toml -g
+
+# Combine with other commands
+rona --config ./team-config.toml -c -p
+
+# Use with verbose mode for debugging
+rona -v --config ./custom.toml -g
+```
+
+This is useful for:
+- Team-specific configuration templates
+- Testing different configurations
+- CI/CD environments with specific settings
+- Multi-project workflows with different requirements
 
 ### Working with Multiple Branches
 
@@ -205,8 +258,15 @@ rona -a "*" -e "*.log" "*.tmp"
 # In your CI pipeline
 rona init
 rona -a "*"
-rona -g
-rona -c -p --no-verify
+rona -g -i  # Use interactive mode
+rona -c -y -p --no-verify  # Auto-confirm and skip hooks
+
+# With verbose logging for debugging
+rona -v -c -y -p
+
+# Using custom config for CI environment
+rona --config .rona-ci.toml -g -i
+rona --config .rona-ci.toml -c -y -p
 ```
 
 ## Common Use Cases
@@ -260,6 +320,31 @@ rona -g -i  # Select type and input message directly
 rona -c -p
 ```
 
+### Reusing Commit Messages
+
+```bash
+# Copy commit message to clipboard for later use
+rona -g -i
+rona -c --copy  # Message is now in clipboard
+
+# Auto-confirm commits without prompts
+rona -c -y -p  # Useful for scripts and automation
+```
+
+### Debugging Configuration
+
+```bash
+# Check which config is being used
+rona which-config
+
+# See effective configuration values
+rona which-config --show-effective
+
+# Debug with verbose mode
+rona -v -g
+rona -v -c -p
+```
+
 ## Configuration
 
 ### Creating Configuration Files
@@ -284,6 +369,26 @@ The `config` command will:
 - Provide a template you can customize with your preferred settings
 
 Once created, you can manually edit these files or use `rona set-editor <editor>` to change your editor preference.
+
+### Checking Active Configuration
+
+Use the `which-config` command to verify which configuration file is being used:
+
+```bash
+# See which config file is active
+rona which-config
+
+# View the effective configuration values
+rona which-config --show-effective
+
+# Check configuration for a specific path
+rona which-config --path /path/to/project
+```
+
+This is helpful when:
+- Debugging why certain settings aren't taking effect
+- Verifying configuration precedence (local vs global)
+- Troubleshooting configuration-related issues
 
 ### Template Customization
 
@@ -312,6 +417,16 @@ template = "{commit_type}: {message} by {author} <{email}>"
 - `{time}` - Current time (HH:MM:SS)
 - `{author}` - Git author name
 - `{email}` - Git author email
+
+**Conditional blocks:**
+```toml
+# Syntax: {?variable}content{/variable}
+# Content renders only when variable is non-empty
+template = "{?commit_number}[{commit_number}] {/commit_number}({commit_type}) {message}"
+
+# Without conditional blocks, using -n flag produces: "[] (feat) Add feature"
+# With conditional blocks, using -n flag produces: "(feat) Add feature"
+```
 
 ### Custom Commit Types
 

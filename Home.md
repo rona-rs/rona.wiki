@@ -14,17 +14,21 @@ Rona is a powerful command-line interface tool designed to streamline your Git w
 
 ## Overview
 
-Rona simplifies common Git operations and provides additional functionality for managing commits, files, and repository status. It's designed to be both powerful and user-friendly, making it an excellent tool for developers of all skill levels.
+Rona simplifies common Git operations by managing commits, files, and repository status with enhanced automation and pattern-based filtering.
 
 ## Key Features
 
-- 🚀 Intelligent file staging with pattern exclusion
-- 📝 Structured commit message generation
-- 🔄 Streamlined push operations
-- 🎯 Interactive commit type selection with customizable types
-- 🎨 Customizable commit message templates
-- 🛠 Multi-shell completion support
-- ⚙️ Flexible configuration system (global and project-level)
+- Intelligent file staging with pattern exclusion
+- Structured commit message generation with clipboard support
+- Streamlined push operations
+- Interactive commit type selection with customizable types
+- Customizable commit message templates with conditional blocks
+- Branch synchronization with merge or rebase strategies
+- Multi-shell completion support
+- Flexible configuration system (global and project-level)
+- Configuration discovery and debugging tools
+- Auto-detected GPG commit signing
+- Verbose mode for detailed operation tracking
 
 ## Getting Started
 

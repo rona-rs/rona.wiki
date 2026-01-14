@@ -33,8 +33,15 @@ Commit changes using prepared message.
 ```bash
 rona commit [OPTIONS] [extra args]
 # or
-rona -c [-p | --push] [-u | --unsigned] [--dry-run] [extra args]
+rona -c [-p | --push] [-u | --unsigned] [-y | --yes] [--copy] [--dry-run] [extra args]
 ```
+
+**Options:**
+- `-p, --push` - Push after committing
+- `-u, --unsigned` - Disable GPG commit signing
+- `-y, --yes` - Auto-confirm commit without prompting
+- `--copy` - Copy commit message to clipboard
+- `--dry-run` - Preview what would be committed without committing
 
 Default behavior:
 - Automatically detects GPG availability and signs commits if possible.
@@ -50,6 +57,12 @@ rona -c -u
 
 # Commit and push (with auto-detected signing)
 rona -c -p
+
+# Auto-confirm without prompting
+rona -c -y
+
+# Copy commit message to clipboard
+rona -c --copy
 
 # Explicitly unsigned commit with push
 rona -c -u -p
@@ -287,6 +300,35 @@ rona sync -b develop -r --dry-run -v
 - Maintain clean git history with rebase strategy
 - Safely preview branch operations before executing
 
+### `which-config`
+
+Display which configuration file is being used.
+
+```bash
+rona which-config [OPTIONS]
+```
+
+**Options:**
+- `--path <PATH>` - Check configuration for a specific path
+- `--show-effective` - Show the effective configuration values being used
+
+**Examples:**
+```bash
+# Show which config file is being used
+rona which-config
+
+# Show effective configuration values
+rona which-config --show-effective
+
+# Check config for a specific path
+rona which-config --path /path/to/project
+```
+
+**Use Cases:**
+- Debugging configuration issues
+- Verifying which config file takes precedence (local vs global)
+- Checking effective configuration values
+
 ### `help` (`-h`)
 
 Display help information.
@@ -301,9 +343,23 @@ rona -h
 
 ### Global Options
 
+These options can be used with any command:
+
 - `--version` or `-V`: Display version information
 - `--verbose` or `-v`: Enable verbose output (shows detailed operation information)
 - `--config <PATH>`: Use custom config file path instead of default
+
+**Examples:**
+```bash
+# Run any command with verbose output
+rona -v -c -p
+
+# Use a custom config file
+rona --config /path/to/custom.toml -g
+
+# Check version
+rona --version
+```
 
 ### Commit Options (passed through to git)
 
@@ -337,14 +393,39 @@ rona -a "src/" -g -c -p
 rona -a "*.rs" -g -i -c
 ```
 
-3. **Force Push:**
+3. **Auto-Confirmed Commit with Push:**
+```bash
+rona -a "src/" -g -i -c -y -p
+```
+
+4. **Commit with Clipboard Copy:**
+```bash
+rona -c --copy  # Message copied to clipboard
+```
+
+5. **Verbose Mode for Debugging:**
+```bash
+rona -v -a "src/" -g -c -p
+```
+
+6. **Custom Config Workflow:**
+```bash
+rona --config ./team.toml -g -c -p
+```
+
+7. **Force Push:**
 ```bash
 rona -c -p --force
 ```
 
-4. **Amend Commit:**
+8. **Amend Commit:**
 ```bash
 rona -c --amend
+```
+
+9. **CI/CD Workflow:**
+```bash
+rona -v -a "*" -g -i -c -y -p --no-verify
 ```
 
 ## Configuration Files
@@ -368,7 +449,11 @@ commit_types = ["feat", "fix", "docs", "test", "chore", "refactor", "style"]
 
 # Template for commit message generation
 # Available variables: {commit_number}, {commit_type}, {branch_name}, {message}, {date}, {time}, {author}, {email}
+# Conditional blocks: {?variable}content{/variable} - renders only when variable is non-empty
 template = "[{commit_number}] ({commit_type} on {branch_name}) {message}"
+
+# Example with conditional blocks (cleaner output when using -n flag)
+# template = "{?commit_number}[{commit_number}] {/commit_number}({commit_type} on {branch_name}) {message}"
 ```
 
 **Configuration Precedence:**

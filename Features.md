@@ -4,7 +4,7 @@ Rona comes with a rich set of features designed to enhance your Git workflow. He
 
 ## Core Features
 
-### 🚀 Intelligent File Staging
+### Intelligent File Staging
 
 - Pattern-based file exclusion
 - Support for multiple exclusion patterns
@@ -22,13 +22,15 @@ rona -a "*.rs" "*.tmp" "*.log"
 rona -a "target/" "node_modules/"
 ```
 
-### 📝 Structured Commit Messages
+### Structured Commit Messages
 
 - Interactive commit type selection
 - Automatic file change tracking
 - Commit message templates
 - Support for conventional commits
 - Auto-detected GPG commit signing by default (can be disabled with `--unsigned`)
+- Auto-confirm commits with `--yes` flag
+- Copy commit message to clipboard with `--copy` flag
 
 ```bash
 # Generate commit message template
@@ -36,9 +38,15 @@ rona -g
 
 # Interactive mode
 rona -g -i
+
+# Commit with auto-confirmation
+rona -c -y
+
+# Copy commit message to clipboard
+rona -c --copy
 ```
 
-### 🔄 Streamlined Push Operations
+### Streamlined Push Operations
 
 - One-command commit and push
 - Branch management
@@ -53,7 +61,7 @@ rona -c -p
 rona -c -p origin main
 ```
 
-### 🔀 Branch Synchronization
+### Branch Synchronization
 
 - Automated branch synchronization workflow
 - Support for both merge and rebase strategies
@@ -78,7 +86,7 @@ rona sync -n feature/new-work
 rona sync --dry-run
 ```
 
-### 🎯 Interactive Commit Type Selection
+### Interactive Commit Type Selection
 
 - Predefined commit types (defaults)
 - Custom commit type support via configuration
@@ -94,7 +102,7 @@ Default commit types:
 
 Additional types (such as `style`, `refactor`) can be enabled by configuring them in `.rona.toml` or `~/.config/rona.toml`.
 
-### 🎨 Template Configuration
+### Template Configuration
 
 - Customizable commit message templates
 - Support for multiple template variables
@@ -111,10 +119,18 @@ Available template variables:
 - `{author}` - Git author name
 - `{email}` - Git author email
 
+Conditional blocks:
+- `{?variable}content{/variable}` - Content renders only when variable is non-empty
+- Prevents empty brackets or placeholder text for optional variables
+- Example: `{?commit_number}[{commit_number}] {/commit_number}` renders `[5] ` when commit_number exists, or nothing when using `-n` flag
+
 Example templates:
 ```toml
 # Default template
 template = "[{commit_number}] ({commit_type} on {branch_name}) {message}"
+
+# With conditional blocks (cleaner when using -n flag)
+template = "{?commit_number}[{commit_number}] {/commit_number}({commit_type} on {branch_name}) {message}"
 
 # Simple format
 template = "{commit_type}: {message}"
@@ -124,9 +140,12 @@ template = "[{date}] {commit_type}: {message}"
 
 # With author info
 template = "{commit_type}: {message} by {author}"
+
+# Complex template with multiple conditionals
+template = "{?commit_number}[{commit_number}] {/commit_number}{commit_type}{?branch_name} on {branch_name}{/branch_name}: {message}"
 ```
 
-### 🛠 Multi-Shell Completion
+### Multi-Shell Completion
 
 - Bash completion
 - Fish shell completion
@@ -148,6 +167,8 @@ template = "{commit_type}: {message} by {author}"
 
 - Easy configuration file creation with `config` command
 - Support for both local (.rona.toml) and global (~/.config/rona.toml) configuration
+- Configuration file discovery with `which-config` command
+- Display effective configuration values
 - Custom editor support
 - Custom commit types
 - Template configuration
@@ -161,14 +182,37 @@ rona config local
 
 # Create global user config
 rona config global
+
+# Check which config file is being used
+rona which-config
+
+# Show effective configuration values
+rona which-config --show-effective
 ```
 
 ### Development Tools
 
-- Debug mode
-- Verbose output
-- Error handling
-- Logging capabilities
+- Verbose mode (`-v` flag) for detailed operation tracking
+- Dry-run mode (`--dry-run`) for previewing operations
+- Configuration debugging with `which-config`
+- Effective configuration value inspection
+- Custom configuration file support
+- Comprehensive error handling
+- Auto-confirmation mode for CI/CD (`--yes` flag)
+
+```bash
+# Verbose mode for debugging
+rona -v -c -p
+
+# Dry-run to preview operations
+rona -c --dry-run
+
+# Check active configuration
+rona which-config --show-effective
+
+# Use custom config file
+rona --config ./custom.toml -g
+```
 
 ## Use Cases
 

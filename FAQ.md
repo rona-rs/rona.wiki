@@ -93,6 +93,12 @@ rona -c
 # Commit and push
 rona -c -p
 
+# Auto-confirm without prompts (useful for automation)
+rona -c -y
+
+# Copy commit message to clipboard
+rona -c --copy
+
 # Create an unsigned commit (explicitly disable signing)
 rona -c -u
 # or
@@ -107,6 +113,8 @@ rona -c --dry-run
 
 Notes:
 - By default, Rona auto-detects GPG availability and signs commits if possible. Use `-u`/`--unsigned` to disable signing explicitly.
+- The `--yes` flag skips confirmation prompts, useful for CI/CD workflows.
+- The `--copy` flag copies the commit message to your clipboard.
 
 ## Configuration
 
@@ -132,6 +140,22 @@ Rona reads configuration from multiple locations (in order of priority):
 2. User-level: `~/.config/rona.toml`
 3. Legacy path: `~/.config/rona/config.toml` (supported for backward compatibility)
 4. Built-in defaults - **lowest priority**
+
+### How do I check which configuration file is being used?
+
+Use the `which-config` command:
+```bash
+# See which config file is active
+rona which-config
+
+# View the effective configuration values
+rona which-config --show-effective
+
+# Check configuration for a specific path
+rona which-config --path /path/to/project
+```
+
+This is helpful for debugging configuration issues and verifying precedence.
 
 ### What are the default commit types?
 
@@ -161,6 +185,59 @@ template = "[{date} {time}] {commit_type}: {message}"
 
 **Available variables:**
 - `{commit_number}`, `{commit_type}`, `{branch_name}`, `{message}`, `{date}`, `{time}`, `{author}`, `{email}`
+
+### How do I use conditional blocks in templates?
+
+Conditional blocks allow content to render only when a variable has a value:
+
+```toml
+# Syntax: {?variable}content{/variable}
+template = "{?commit_number}[{commit_number}] {/commit_number}({commit_type}) {message}"
+```
+
+This prevents empty brackets when using the `-n` flag:
+- With commit number: `[5] (feat) Add feature`
+- Without (`-n` flag): `(feat) Add feature`
+
+Instead of: `[] (feat) Add feature`
+
+### How do I enable verbose mode?
+
+Add the `-v` or `--verbose` flag before any command:
+
+```bash
+# Verbose commit and push
+rona -v -c -p
+
+# Verbose sync operation
+rona -v sync -r
+
+# Verbose with file staging
+rona -v -a "src/"
+```
+
+Verbose mode shows detailed operation information, useful for debugging and CI/CD troubleshooting.
+
+### How do I use a custom configuration file?
+
+Use the `--config` flag to specify a custom configuration path:
+
+```bash
+# Use a custom config file
+rona --config /path/to/custom.toml -g
+
+# Combine with other commands
+rona --config ./team-config.toml -c -p
+
+# Use with verbose mode
+rona -v --config ./custom.toml -g
+```
+
+This is useful for:
+- Team-specific configuration templates
+- Testing different configurations
+- CI/CD environments
+- Multi-project workflows
 
 ### How do I use dry-run mode?
 
@@ -205,7 +282,26 @@ rona set-editor vim
 
 1. Check file permissions
 2. Verify editor configuration
-3. Try interactive mode
+3. Try interactive mode (`rona -g -i`)
+4. Use verbose mode to see detailed operations (`rona -v -g`)
+
+### Configuration not taking effect
+
+1. Check which config file is being used:
+```bash
+rona which-config
+```
+
+2. Verify effective configuration values:
+```bash
+rona which-config --show-effective
+```
+
+3. Check configuration precedence (project-level overrides global)
+4. Try using verbose mode to debug:
+```bash
+rona -v -g
+```
 
 ## Development
 
