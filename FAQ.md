@@ -15,8 +15,8 @@ For more details, see the [Installation](Installation) guide.
 
 ### What are the system requirements?
 
-- Rust 2021 edition or later
-- Git 2.0 or later
+- Rust 2024 edition or later
+- Git 2.23 or later
 - A supported shell (Bash, Fish, Zsh, or PowerShell)
 
 ### How do I update Rona?
@@ -75,8 +75,8 @@ rona -g --dry-run
 
 **Interactive mode details (`-g -i`):**
 - Shows the commit type selector (uses configured types or defaults)
-- Prompts once for a single commit message
-- Uses your configured template or default: `[commit_nb] (type on branch) message`
+- Prompts for any configured extra fields and the message, in the order defined by `field_order`
+- Formats the message using your configured template (or the built-in default)
 - Saves directly to `commit_message.md` without file details
 
 **No commit number mode (`-g -n`):**
@@ -185,6 +185,7 @@ template = "[{date} {time}] {commit_type}: {message}"
 
 **Available variables:**
 - `{commit_number}`, `{commit_type}`, `{branch_name}`, `{message}`, `{date}`, `{time}`, `{author}`, `{email}`
+- Any extra field name defined under `[[extra_fields]]` (e.g. `{scope}`, `{ticket}`)
 
 ### How do I use conditional blocks in templates?
 
@@ -200,6 +201,45 @@ This prevents empty brackets when using the `-n` flag:
 - Without (`-n` flag): `(feat) Add feature`
 
 Instead of: `[] (feat) Add feature`
+
+### How do I add project-specific prompts (scope, ticket, etc.)?
+
+Use `[[extra_fields]]` in your `.rona.toml`. Each entry adds one interactive prompt, and its value becomes a template variable.
+
+```toml
+# Must appear BEFORE any [[extra_fields]] entry
+template = "{commit_type}{?scope}({scope}){/scope}: {message}{?ticket} [{ticket}]{/ticket}"
+
+# Scope — suggested from recent commits
+[[extra_fields]]
+name = "scope"
+kind = "select"
+prefetch.source = "command"
+prefetch.command = "git log -20 --pretty=format:%s"
+prefetch.extract_regex = "\\w+\\((?P<value>[^)]*)\\):"
+prefetch.deduplicate = true
+
+# Ticket — default extracted from branch name (e.g. feat/PROJ-42_add-login → PROJ-42)
+[[extra_fields]]
+name = "ticket"
+kind = "text"
+validation = "^[A-Z]+-[0-9]+$"
+prefetch.source = "branch"
+prefetch.extract_regex = "[A-Z]+-[0-9]+"
+```
+
+See the [Features](Features) page for the full field reference.
+
+### How do I control the order of prompts in interactive mode?
+
+Use `field_order` — an array of prompt names. The reserved name `"message"` positions the built-in message prompt among your extra fields. Extra fields not listed are appended at the end.
+
+```toml
+# Show message first, then scope, then ticket
+field_order = ["message", "scope", "ticket"]
+```
+
+The default (empty `field_order`) shows extra fields first, then message.
 
 ### How do I enable verbose mode?
 
@@ -391,5 +431,6 @@ If you have editor-related issues:
 ## Next Steps
 
 - Check the [Usage Guide](Usage-Guide) for practical examples
+- See the [Configuration](Configuration) page for the full config reference
 - Explore the [Command Reference](Command-Reference) for detailed command information
-- Visit the [Contributing](Contributing) guide to help improve Rona 
+- Visit the [Contributing](Contributing) guide to help improve Rona

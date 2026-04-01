@@ -33,22 +33,48 @@ rona sync -n feature/new     # Create new branch
 
 ## Configuration
 
-Create config:
-```bash
-rona config local            # .rona.toml
-rona config global           # ~/.config/rona.toml
-```
+Rona reads `.rona.toml` (project) and `~/.config/rona.toml` (global). Project settings take precedence.
 
-Check active config:
-```bash
-rona which-config
-```
+See the [Configuration](Configuration) page for the full reference — editor, commit types, templates, extra fields, and prompt ordering.
 
-Custom template example (.rona.toml):
+## Extra Fields
+
+Add project-specific prompts (scope, ticket, etc.) via `[[extra_fields]]`.
+
 ```toml
-template = "[{commit_number}] ({commit_type}) {message}"
-commit_types = ["feat", "fix", "docs", "test", "chore"]
+# .rona.toml — place template and other top-level keys BEFORE [[extra_fields]]
+template = "{commit_type}{?scope}({scope}){/scope}: {message}{?ticket} [{ticket}]{/ticket}"
+
+[[extra_fields]]
+name = "scope"
+kind = "select"
+prefetch.source = "command"
+prefetch.command = "git log -20 --pretty=format:%s"
+prefetch.extract_regex = "\\w+\\((?P<value>[^)]*)\\):"
+prefetch.deduplicate = true
+
+[[extra_fields]]
+name = "ticket"
+kind = "text"
+validation = "^[A-Z]+-[0-9]+$"
+prefetch.source = "branch"
+prefetch.extract_regex = "[A-Z]+-[0-9]+"
 ```
+
+Control the prompt sequence with `field_order`:
+```toml
+field_order = ["message", "scope", "ticket"]   # message first
+```
+
+Session (`rona -g -i` on branch `feat/PROJ-42_add-login`):
+```
+> Select commit type   feat
+> Message              Add login endpoint
+> Select scope         api
+> Ticket (PROJ-42)     PROJ-42
+```
+
+Result: `feat(api): Add login endpoint [PROJ-42]`
 
 ## Common Examples
 

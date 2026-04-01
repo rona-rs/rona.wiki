@@ -118,6 +118,7 @@ Available template variables:
 - `{time}` - Current time (HH:MM:SS)
 - `{author}` - Git author name
 - `{email}` - Git author email
+- `{name}` - Any extra field defined under `[[extra_fields]]` (e.g. `{scope}`, `{ticket}`)
 
 Conditional blocks:
 - `{?variable}content{/variable}` - Content renders only when variable is non-empty
@@ -127,10 +128,10 @@ Conditional blocks:
 Example templates:
 ```toml
 # Default template
-template = "[{commit_number}] ({commit_type} on {branch_name}) {message}"
-
-# With conditional blocks (cleaner when using -n flag)
 template = "{?commit_number}[{commit_number}] {/commit_number}({commit_type} on {branch_name}) {message}"
+
+# Conventional commits with optional scope and ticket
+template = "{commit_type}{?scope}({scope}){/scope}: {message}{?ticket} [{ticket}]{/ticket}"
 
 # Simple format
 template = "{commit_type}: {message}"
@@ -140,9 +141,64 @@ template = "[{date}] {commit_type}: {message}"
 
 # With author info
 template = "{commit_type}: {message} by {author}"
+```
 
-# Complex template with multiple conditionals
-template = "{?commit_number}[{commit_number}] {/commit_number}{commit_type}{?branch_name} on {branch_name}{/branch_name}: {message}"
+### Extra Fields
+
+Declare additional prompts in `.rona.toml` under `[[extra_fields]]`. Each field becomes a template variable using its `name`. This replaces the need for a project-specific fork when you need structured inputs such as a component scope or a ticket reference.
+
+**Field options:**
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `name` | string | required | Variable name used in the template |
+| `prompt` | string | `name` | Label shown to the user |
+| `kind` | `"text"` / `"select"` | `"text"` | Input style |
+| `required` | bool | `false` | Reject empty answers |
+| `validation` | string | — | Regex the answer must match |
+| `prefetch.source` | `"command"` / `"branch"` | — | Where to fetch candidate values |
+| `prefetch.command` | string | — | Shell command whose output is parsed |
+| `prefetch.extract_regex` | string | — | Regex per output line or branch name. Priority: named group `value`, capture group 1, full match |
+| `prefetch.deduplicate` | bool | `false` | Remove duplicate results (command source only) |
+
+**Prompt behaviour:**
+
+| `kind` | Prefetch result | Behaviour |
+|---|---|---|
+| `select` | non-empty list | Select list + `(none)` (if optional) + `Other (enter manually)` |
+| `select` | empty | Falls back to free-text |
+| `text` | non-empty list from `command` | Same as select with non-empty list |
+| `text` | 0–1 values from `branch` | Free-text with extracted value as default |
+| `text` | nothing | Plain free-text |
+
+**Example — conventional commits with scope and ticket:**
+
+```toml
+template = "{commit_type}{?scope}({scope}){/scope}: {message}{?ticket} [{ticket}]{/ticket}"
+
+[[extra_fields]]
+name = "scope"
+kind = "select"
+prefetch.source = "command"
+prefetch.command = "git log -20 --pretty=format:%s"
+prefetch.extract_regex = "\\w+\\((?P<value>[^)]*)\\):"
+prefetch.deduplicate = true
+
+[[extra_fields]]
+name = "ticket"
+kind = "text"
+validation = "^[A-Z]+-[0-9]+$"
+prefetch.source = "branch"
+prefetch.extract_regex = "[A-Z]+-[0-9]+"
+```
+
+### Configurable Prompt Order
+
+By default prompts appear as: extra fields (in declaration order), then the message. Use `field_order` to change this. The reserved name `"message"` positions the built-in message prompt; any extra field not listed is appended at the end.
+
+```toml
+# Show message first, then scope, then ticket
+field_order = ["message", "scope", "ticket"]
 ```
 
 ### Multi-Shell Completion
@@ -251,5 +307,6 @@ rona -c -p
 ## Next Steps
 
 - Learn how to use these features in the [Usage Guide](Usage-Guide)
+- See the [Configuration](Configuration) page for the full config reference
 - Check the [Command Reference](Command-Reference) for detailed command information
-- Set up [Shell Integration](Shell-Integration) for your preferred shell 
+- Set up [Shell Integration](Shell-Integration) for your preferred shell

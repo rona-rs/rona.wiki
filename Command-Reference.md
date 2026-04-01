@@ -158,8 +158,8 @@ rona -g --dry-run
 
 Interactive mode details (`-g -i`):
 - Shows the commit type selector (using configured types or defaults)
-- Prompts once for a single commit message
-- Generates a clean format like: `[commit_nb] (type on branch) message`
+- Prompts for any configured extra fields and the message, in the order defined by `field_order` (default: extra fields first, then message)
+- Generates a formatted message using your template (or the built-in default)
 - Saves directly to `commit_message.md` without file details
 
 No commit number mode (`-g -n`):
@@ -438,29 +438,13 @@ rona -v -a "*" -g -i -c -y -p --no-verify
 
 ### Configuration File Format
 
-Rona configuration files use TOML format and support the following options:
-
-```toml
-# Editor for commit messages (any command-line editor)
-editor = "vim"  # Examples: "nano", "zed", "code --wait", "emacs"
-
-# Custom commit types (defaults: feat, fix, docs, test, chore)
-commit_types = ["feat", "fix", "docs", "test", "chore", "refactor", "style"]
-
-# Template for commit message generation
-# Available variables: {commit_number}, {commit_type}, {branch_name}, {message}, {date}, {time}, {author}, {email}
-# Conditional blocks: {?variable}content{/variable} - renders only when variable is non-empty
-template = "[{commit_number}] ({commit_type} on {branch_name}) {message}"
-
-# Example with conditional blocks (cleaner output when using -n flag)
-# template = "{?commit_number}[{commit_number}] {/commit_number}({commit_type} on {branch_name}) {message}"
-```
+See the [Configuration](Configuration) page for the complete reference, including all options, template variables, conditional blocks, and the extra fields system.
 
 **Configuration Precedence:**
-1. Project-level config (`.rona.toml`) - highest priority
+1. Project-level config (`.rona.toml`) — highest priority
 2. Global config (`~/.config/rona.toml`)
 3. Legacy global config (`~/.config/rona/config.toml`)
-4. Built-in defaults - lowest priority
+4. Built-in defaults — lowest priority
 
 ## Next Steps
 
