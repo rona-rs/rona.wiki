@@ -143,16 +143,16 @@ Rona reads configuration from multiple locations (in order of priority):
 
 ### How do I check which configuration file is being used?
 
-Use the `which-config` command:
+Use the `config which` subcommand:
 ```bash
 # See which config file is active
-rona which-config
+rona config which
 
 # View the effective configuration values
-rona which-config --show-effective
+rona config which --effective
 
 # Check configuration for a specific path
-rona which-config --path /path/to/project
+rona config which /path/to/project
 ```
 
 This is helpful for debugging configuration issues and verifying precedence.
@@ -329,12 +329,12 @@ rona set-editor vim
 
 1. Check which config file is being used:
 ```bash
-rona which-config
+rona config which
 ```
 
 2. Verify effective configuration values:
 ```bash
-rona which-config --show-effective
+rona config which --effective
 ```
 
 3. Check configuration precedence (project-level overrides global)

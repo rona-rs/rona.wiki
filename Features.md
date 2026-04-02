@@ -223,7 +223,7 @@ field_order = ["message", "scope", "ticket"]
 
 - Easy configuration file creation with `config` command
 - Support for both local (.rona.toml) and global (~/.config/rona.toml) configuration
-- Configuration file discovery with `which-config` command
+- Configuration file discovery with `config which` subcommand
 - Display effective configuration values
 - Custom editor support
 - Custom commit types
@@ -234,23 +234,23 @@ field_order = ["message", "scope", "ticket"]
 
 ```bash
 # Create local project config
-rona config local
+rona config create local
 
 # Create global user config
-rona config global
+rona config create global
 
 # Check which config file is being used
-rona which-config
+rona config which
 
 # Show effective configuration values
-rona which-config --show-effective
+rona config which --effective
 ```
 
 ### Development Tools
 
 - Verbose mode (`-v` flag) for detailed operation tracking
 - Dry-run mode (`--dry-run`) for previewing operations
-- Configuration debugging with `which-config`
+- Configuration debugging with `config which`
 - Effective configuration value inspection
 - Custom configuration file support
 - Comprehensive error handling
@@ -264,7 +264,7 @@ rona -v -c -p
 rona -c --dry-run
 
 # Check active configuration
-rona which-config --show-effective
+rona config which --effective
 
 # Use custom config file
 rona --config ./custom.toml -g

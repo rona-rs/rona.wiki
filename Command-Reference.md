@@ -88,29 +88,38 @@ rona completion fish > ~/.config/fish/completions/rona.fish
 
 ### `config`
 
-Manage configuration files (create or edit local or global configuration).
+Manage configuration files and inspect which ones are active. Groups two subcommands:
+
+#### `config create` (`-c`)
+
+Create a local or global configuration file.
 
 ```bash
-rona config <scope> [--dry-run]
+rona config create <local|global> [--exclude] [--dry-run]
+# short form
+rona config -c <local|global> [-e] [--dry-run]
 ```
 
-**Scopes:**
-- `local` - Create/manage project-level configuration (.rona.toml in project root)
-- `global` - Create/manage user-level configuration (~/.config/rona.toml)
-
 **Options:**
-- `--dry-run` - Show what would be created without actually creating the config file
+- `-e, --exclude` - Add `.rona.toml` to `.git/info/exclude` (local scope only)
+- `--dry-run` - Preview what would be created without writing any files
 
 **Examples:**
 ```bash
-# Create local project configuration
-rona config local
+# Create a local project configuration
+rona config create local
+rona config -c local
 
-# Create global user configuration
-rona config global
+# Create and exclude .rona.toml from git tracking
+rona config create local --exclude
+rona config -c local -e
 
-# Preview what would be created
-rona config local --dry-run
+# Create a global user configuration
+rona config create global
+rona config -c global
+
+# Preview without writing
+rona config create local --dry-run
 ```
 
 **Behavior:**
@@ -118,6 +127,39 @@ rona config local --dry-run
 - If the file already exists, displays a message and suggests using `rona set-editor` to modify settings
 - Automatically creates parent directories if needed (for global config)
 - Generated config files use TOML format with default values for editor, commit types, and template
+- `--exclude` adds `.rona.toml` to `.git/info/exclude`, keeping it untracked without modifying `.gitignore`
+
+#### `config which` (`-w`)
+
+Show which configuration files would be loaded from the current (or given) directory, in priority order.
+
+```bash
+rona config which [PATH] [--effective]
+# short form
+rona config -w [PATH] [-e | --effective]
+```
+
+**Options:**
+- `-e, --effective` - Also print the merged configuration values
+
+**Examples:**
+```bash
+# Show config sources for the current directory
+rona config which
+rona config -w
+
+# Show config sources from a specific path
+rona config which /path/to/project
+
+# Show config sources and their merged values
+rona config which --effective
+rona config -w -e
+```
+
+**Use Cases:**
+- Debugging configuration issues
+- Verifying which config file takes precedence (local vs global)
+- Checking effective configuration values
 
 ### `generate` (`-g`)
 
@@ -300,35 +342,6 @@ rona sync -b develop -r --dry-run -v
 - Maintain clean git history with rebase strategy
 - Safely preview branch operations before executing
 
-### `which-config`
-
-Display which configuration file is being used.
-
-```bash
-rona which-config [OPTIONS]
-```
-
-**Options:**
-- `--path <PATH>` - Check configuration for a specific path
-- `--show-effective` - Show the effective configuration values being used
-
-**Examples:**
-```bash
-# Show which config file is being used
-rona which-config
-
-# Show effective configuration values
-rona which-config --show-effective
-
-# Check config for a specific path
-rona which-config --path /path/to/project
-```
-
-**Use Cases:**
-- Debugging configuration issues
-- Verifying which config file takes precedence (local vs global)
-- Checking effective configuration values
-
 ### `help` (`-h`)
 
 Display help information.
@@ -426,6 +439,11 @@ rona -c --amend
 9. **CI/CD Workflow:**
 ```bash
 rona -v -a "*" -g -i -c -y -p --no-verify
+```
+
+10. **Set up project config and hide it from git:**
+```bash
+rona config -c local -e
 ```
 
 ## Configuration Files
