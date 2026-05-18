@@ -7,8 +7,9 @@ Rona is configured through TOML files. All settings are optional — Rona works 
 | Priority | Path | Scope |
 |---|---|---|
 | 1 (highest) | `./.rona.toml` | Current project |
-| 2 | `~/.config/rona.toml` | All projects for this user |
-| 3 (lowest) | `~/.config/rona/config.toml` | Legacy global path (still supported) |
+| 2 | Extended file(s) declared via `extends` | Shared base config |
+| 3 | `~/.config/rona.toml` | All projects for this user |
+| 4 (lowest) | `~/.config/rona/config.toml` | Legacy global path (still supported) |
 
 Project-level settings override global ones. You can also bypass this hierarchy entirely with the `--config <PATH>` flag, which loads only the specified file.
 
@@ -17,6 +18,31 @@ Project-level settings override global ones. You can also bypass this hierarchy 
 ---
 
 ## Top-Level Options
+
+### `extends`
+
+```toml
+extends = "path/to/base-config.toml"
+```
+
+Points to another TOML file whose settings are loaded as a base before the current file. Values in the current file override those in the extended file, so you only need to declare what differs.
+
+The path is resolved relative to the file that declares `extends`. Absolute paths are also accepted. If the referenced file does not exist, Rona exits with an error.
+
+A `.rona.toml` that contains only this key is valid and fully functional:
+
+```toml
+extends = "~/configs/rona-base.toml"
+```
+
+You can also extend and override selectively:
+
+```toml
+extends = "~/configs/rona-base.toml"
+editor = "vim"   # overrides whatever editor is set in the base
+```
+
+---
 
 ### `editor`
 
