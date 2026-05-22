@@ -116,6 +116,47 @@ Notes:
 - The `--yes` flag skips confirmation prompts, useful for CI/CD workflows.
 - The `--copy` flag copies the commit message to your clipboard.
 
+### How do I create a branch interactively?
+
+Use the `branch` command:
+
+```bash
+rona branch
+```
+
+Rona prompts for the branch type and any configured extra fields, then creates and checks out the branch. Use `--dry-run` to preview the name without creating it, or `--no-switch` to create it without switching.
+
+### How do I configure branch name templates?
+
+Add `branch_template` and optionally `branch_types` and `[[branch_extra_fields]]` to your `.rona.toml`. All top-level branch keys must appear before any `[[branch_extra_fields]]` entry.
+
+```toml
+branch_template = "{branch_type}/{service}/{version}"
+branch_types = ["staging", "production"]
+branch_field_order = ["service", "version"]
+
+[[branch_extra_fields]]
+name = "service"
+prompt = "Service name"
+
+[[branch_extra_fields]]
+name = "version"
+prompt = "Version"
+prefetch.source = "branches"
+prefetch.extract_regex = "[0-9]+(?:-[0-9]+)+"
+prefetch.deduplicate = true
+```
+
+Rona only shows a prompt for `{branch_type}` and `{description}` when those variables actually appear in the template. A template like `release/{version}` skips both and only asks for `version`.
+
+### What is `merge_branch_and_commit_types`?
+
+Setting `merge_branch_and_commit_types = true` appends your `commit_types` values to the `branch_types` selector (excluding duplicates), so you don't have to maintain two separate lists. `branch_types` must still be defined; omitting it while setting this key produces a clear error.
+
+### What is `prefetch.source = "branches"`?
+
+It scans all local branch names and applies `extract_regex` to each, giving you a select list populated with values already present in the repo (for example version strings from existing branches). It is mainly useful in `[[branch_extra_fields]]`.
+
 ## Configuration
 
 ### How do I change the default editor?
@@ -260,17 +301,20 @@ Verbose mode shows detailed operation information, useful for debugging and CI/C
 
 ### How do I use a custom configuration file?
 
-Use the `--config` flag to specify a custom configuration path:
+Use the `-f`/`--config-file` global flag to load a specific TOML file instead of the normal hierarchy. The flag can appear before or after the subcommand:
 
 ```bash
 # Use a custom config file
-rona --config /path/to/custom.toml -g
+rona -f /path/to/custom.toml -g
 
 # Combine with other commands
-rona --config ./team-config.toml -c -p
+rona -f ./team-config.toml -c -p
+
+# Flag after the subcommand is also valid
+rona branch -f .rona-release.toml
 
 # Use with verbose mode
-rona -v --config ./custom.toml -g
+rona -v -f ./custom.toml -g
 ```
 
 This is useful for:

@@ -22,6 +22,42 @@ rona -c -y                   # Skip confirmation
 rona -c -u                   # Unsigned commit
 ```
 
+## Branch Creation
+
+```bash
+rona branch                  # Interactive branch name generation
+rona branch --dry-run        # Preview without creating
+rona branch --no-switch      # Create without switching
+rona -f .rona-release.toml branch  # Use a dedicated config
+```
+
+Configure in `.rona.toml`:
+
+```toml
+branch_template = "{branch_type}/{service}/{version}"
+branch_types = ["staging", "production"]
+
+[[branch_extra_fields]]
+name = "service"
+prompt = "Service name"
+
+[[branch_extra_fields]]
+name = "version"
+prompt = "Version"
+prefetch.source = "branches"
+prefetch.extract_regex = "[0-9]+(?:-[0-9]+)+"
+prefetch.deduplicate = true
+```
+
+Session (`rona branch`):
+```
+> Select branch type   staging
+> Service name         scrapers
+> Version              2-15-6
+```
+
+Result: branch `staging/scrapers/2-15-6` created and checked out.
+
 ## Branch Sync
 
 ```bash

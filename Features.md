@@ -61,6 +61,30 @@ rona -c -p
 rona -c -p origin main
 ```
 
+### Branch Creation
+
+- Interactive branch name generation from a configurable template
+- Dedicated `branch_types` list (or merged from `commit_types`)
+- `branch_extra_fields` for project-specific branch prompts
+- `branch_field_order` to control prompt sequence
+- Prompts skipped automatically when not referenced in the template
+- `prefetch.source = "branches"` to populate selects from existing branch names
+- Dry-run mode and `--no-switch` option
+
+```bash
+# Interactive branch creation
+rona branch
+
+# Preview branch name without creating it
+rona branch --dry-run
+
+# Create branch without switching to it
+rona branch --no-switch
+
+# Use a dedicated config file for release branches
+rona -f .rona-release.toml branch
+```
+
 ### Branch Synchronization
 
 - Automated branch synchronization workflow
@@ -156,10 +180,10 @@ Declare additional prompts in `.rona.toml` under `[[extra_fields]]`. Each field 
 | `kind` | `"text"` / `"select"` | `"text"` | Input style |
 | `required` | bool | `false` | Reject empty answers |
 | `validation` | string | — | Regex the answer must match |
-| `prefetch.source` | `"command"` / `"branch"` | — | Where to fetch candidate values |
-| `prefetch.command` | string | — | Shell command whose output is parsed |
+| `prefetch.source` | `"command"` / `"branch"` / `"branches"` | — | Where to fetch candidate values |
+| `prefetch.command` | string | — | Shell command whose output is parsed (`"command"` source only) |
 | `prefetch.extract_regex` | string | — | Regex per output line or branch name. Priority: named group `value`, capture group 1, full match |
-| `prefetch.deduplicate` | bool | `false` | Remove duplicate results (command source only) |
+| `prefetch.deduplicate` | bool | `false` | Remove duplicate results (`"command"` and `"branches"` sources) |
 
 **Prompt behaviour:**
 
@@ -167,7 +191,7 @@ Declare additional prompts in `.rona.toml` under `[[extra_fields]]`. Each field 
 |---|---|---|
 | `select` | non-empty list | Select list + `(none)` (if optional) + `Other (enter manually)` |
 | `select` | empty | Falls back to free-text |
-| `text` | non-empty list from `command` | Same as select with non-empty list |
+| `text` | non-empty list from `command` or `branches` | Same as select with non-empty list |
 | `text` | 0–1 values from `branch` | Free-text with extracted value as default |
 | `text` | nothing | Plain free-text |
 
@@ -266,8 +290,9 @@ rona -c --dry-run
 # Check active configuration
 rona config which --effective
 
-# Use custom config file
-rona --config ./custom.toml -g
+# Use a specific config file (flag works before or after the subcommand)
+rona -f ./custom.toml -g
+rona branch -f .rona-release.toml
 ```
 
 ## Use Cases

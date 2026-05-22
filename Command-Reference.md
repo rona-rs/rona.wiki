@@ -4,6 +4,48 @@ This page provides a comprehensive reference for all Rona commands and their opt
 
 ## Core Commands
 
+### `branch`
+
+Interactively generate a branch name from a configurable template and create the branch.
+
+```bash
+rona branch [OPTIONS]
+```
+
+**Options:**
+- `--dry-run` - Preview the generated branch name without creating the branch
+- `--no-switch` - Create the branch without switching to it
+
+**Behavior:**
+- Reads `branch_template` from configuration (defaults to `{branch_type}/{description}`)
+- Only prompts for `{branch_type}` when the template references it
+- Only prompts for `{description}` when the template references it
+- Prompts for any `branch_extra_fields` entries referenced in the template
+- Branch type selector is always labeled "Select branch type", drawing from `branch_types` (or `commit_types` when `merge_branch_and_commit_types = true`)
+
+**Examples:**
+```bash
+# Interactive branch creation with default template
+rona branch
+
+# Preview the branch name without creating it
+rona branch --dry-run
+
+# Create branch without switching to it
+rona branch --no-switch
+
+# Use a dedicated release config file
+rona -f .rona-release.toml branch
+```
+
+**Example session** (with template `{branch_type}/{service}/{version}`):
+```
+> Select branch type   staging
+> Service name         scrapers
+> Version              2-15-6
+```
+Result: branch `staging/scrapers/2-15-6` created and checked out.
+
 ### `add-with-exclude` (`-a`)
 
 Add files to Git staging while excluding specified patterns.
@@ -356,19 +398,20 @@ rona -h
 
 ### Global Options
 
-These options can be used with any command:
+These options can be used with any command, before or after the subcommand:
 
 - `--version` or `-V`: Display version information
 - `--verbose` or `-v`: Enable verbose output (shows detailed operation information)
-- `--config <PATH>`: Use custom config file path instead of default
+- `-f, --config-file <PATH>`: Load a specific TOML file instead of the default global/project hierarchy
 
 **Examples:**
 ```bash
 # Run any command with verbose output
 rona -v -c -p
 
-# Use a custom config file
-rona --config /path/to/custom.toml -g
+# Use a specific config file (flag can appear before or after the subcommand)
+rona -f /path/to/custom.toml -g
+rona branch -f .rona-release.toml
 
 # Check version
 rona --version
@@ -423,7 +466,7 @@ rona -v -a "src/" -g -c -p
 
 6. **Custom Config Workflow:**
 ```bash
-rona --config ./team.toml -g -c -p
+rona -f ./team.toml -g -c -p
 ```
 
 7. **Force Push:**
@@ -444,6 +487,11 @@ rona -v -a "*" -g -i -c -y -p --no-verify
 10. **Set up project config and hide it from git:**
 ```bash
 rona config -c local -e
+```
+
+11. **Create a branch from a dedicated config:**
+```bash
+rona -f .rona-release.toml branch
 ```
 
 ## Configuration Files

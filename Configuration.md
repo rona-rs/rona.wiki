@@ -11,9 +11,9 @@ Rona is configured through TOML files. All settings are optional — Rona works 
 | 3 | `~/.config/rona.toml` | All projects for this user |
 | 4 (lowest) | `~/.config/rona/config.toml` | Legacy global path (still supported) |
 
-Project-level settings override global ones. You can also bypass this hierarchy entirely with the `--config <PATH>` flag, which loads only the specified file.
+Project-level settings override global ones. You can also bypass this hierarchy entirely with the `-f`/`--config-file <PATH>` global flag, which loads only the specified file (and works before or after any subcommand).
 
-**TOML ordering constraint**: In TOML, every key-value pair that appears after a `[[extra_fields]]` header belongs to that array item, not the top-level table. Always declare `editor`, `commit_types`, `template`, and `field_order` **before** any `[[extra_fields]]` entry.
+**TOML ordering constraint**: In TOML, every key-value pair that appears after a `[[extra_fields]]` or `[[branch_extra_fields]]` header belongs to that array item, not the top-level table. Always declare `editor`, `commit_types`, `template`, `field_order`, and all branch-related top-level keys **before** any `[[extra_fields]]` or `[[branch_extra_fields]]` entry.
 
 ---
 
@@ -116,6 +116,92 @@ Default (empty or absent): extra fields in declaration order, then `message`.
 
 ---
 
+## Branch Creation
+
+These options configure the `rona branch` command, which generates branch names from a template in the same way that commit messages are generated in interactive mode.
+
+### `branch_template`
+
+```toml
+branch_template = "{branch_type}/{description}"
+```
+
+Controls how the branch name is assembled. Uses the same variable substitution and conditional block syntax as `template`. When absent, Rona defaults to `{branch_type}/{description}`.
+
+**Built-in variables available in branch templates:**
+
+| Variable | Value |
+|---|---|
+| `{branch_type}` | Selected branch type (from `branch_types` or `commit_types`) |
+| `{description}` | Free-text description entered by the user |
+| `{date}` | Today's date as `YYYY-MM-DD` |
+| `{time}` | Current time as `HH:MM:SS` |
+| `{author}` | Git author name (from `git config`) |
+
+Any field defined under `[[branch_extra_fields]]` is also available as `{name}`.
+
+Note: `{branch_type}` is distinct from `{commit_type}`, which is only available in commit templates.
+
+Rona only prompts for `{branch_type}` and `{description}` when they actually appear in the template. A template like `release/{version}` skips both prompts entirely.
+
+---
+
+### `branch_types`
+
+```toml
+branch_types = ["feat", "fix", "release", "hotfix"]
+```
+
+The list shown in the branch-type selector inside `rona branch`. When absent and `merge_branch_and_commit_types` is not set, the selector falls back to `commit_types`.
+
+---
+
+### `merge_branch_and_commit_types`
+
+```toml
+merge_branch_and_commit_types = true
+```
+
+When `true`, appends `commit_types` values not already present in `branch_types` to the branch-type selector. Requires `branch_types` to be set; omitting `branch_types` while setting this key to `true` produces an error.
+
+---
+
+### `branch_field_order`
+
+```toml
+branch_field_order = ["service", "description", "version"]
+```
+
+Controls the sequence of prompts shown by `rona branch` after the branch-type selector. Works the same as `field_order` for commits: the reserved name `"description"` positions the built-in description prompt, and any `branch_extra_fields` entry not listed is appended at the end.
+
+Default (empty or absent): extra fields in declaration order, then `description`.
+
+---
+
+## Branch Extra Fields
+
+`[[branch_extra_fields]]` entries add project-specific prompts to `rona branch`. Each field becomes a template variable using its `name`. The options are identical to `[[extra_fields]]`.
+
+```toml
+[[branch_extra_fields]]
+name     = "service"
+prompt   = "Service name"
+kind     = "text"
+required = true
+
+[[branch_extra_fields]]
+name   = "version"
+prompt = "Version"
+kind   = "select"
+prefetch.source        = "branches"
+prefetch.extract_regex = "[0-9]+(?:-[0-9]+)+"
+prefetch.deduplicate   = true
+```
+
+`prefetch.source = "branches"` scans all local branch names and applies `extract_regex` to each, making it easy to populate selects with values (such as version strings) already present in the repository.
+
+---
+
 ## Extra Fields
 
 `[[extra_fields]]` entries add project-specific prompts to interactive mode. Each field becomes a template variable using its `name`.
@@ -136,11 +222,19 @@ A `prefetch` block pre-populates the prompt from an external source.
 ```toml
 [[extra_fields]]
 name = "scope"
-prefetch.source        = "command"                        # "command" or "branch"
-prefetch.command       = "git log -20 --pretty=format:%s" # shell command (source = "command")
+prefetch.source        = "command"                        # "command", "branch", or "branches"
+prefetch.command       = "git log -20 --pretty=format:%s" # shell command (source = "command" only)
 prefetch.extract_regex = "\\w+\\((?P<value>[^)]*)\\):"   # regex applied to each line / branch name
-prefetch.deduplicate   = true                             # remove duplicates (command source only)
+prefetch.deduplicate   = true                             # remove duplicates (command and branches sources)
 ```
+
+**Prefetch sources:**
+
+| Source | Where values come from |
+|---|---|
+| `"command"` | Output lines of the shell command in `prefetch.command` |
+| `"branch"` | The current branch name (produces at most one value; used as a default) |
+| `"branches"` | All local branch names (useful in `[[branch_extra_fields]]` to reuse version strings etc.) |
 
 **`extract_regex` extraction priority:** named group `value` → capture group 1 → full match. A bare pattern like `[A-Z]+-[0-9]+` works and returns the whole match.
 
@@ -150,7 +244,7 @@ prefetch.deduplicate   = true                             # remove duplicates (c
 |---|---|---|
 | `select` | non-empty list | Select list + `(none)` (if optional) + `Other (enter manually)` |
 | `select` | empty | Falls back to free-text |
-| `text` | non-empty list from `command` | Same as select with non-empty list |
+| `text` | non-empty list from `command` or `branches` | Same as select with non-empty list |
 | `text` | 0–1 values from `branch` | Free-text with extracted value as default |
 | `text` | nothing | Plain free-text |
 
@@ -168,7 +262,12 @@ commit_types = ["feat", "fix", "docs", "refactor", "test", "chore", "ci"]
 template = "{?commit_number}[{commit_number}] {/commit_number}{commit_type}{?scope}({scope}){/scope}: {message}{?ticket} [{ticket}]{/ticket}"
 field_order = ["scope", "message", "ticket"]
 
-# --- scope ---
+# Branch creation settings
+branch_template = "{branch_type}/{service}/{version}"
+branch_types = ["staging", "production"]
+branch_field_order = ["service", "version"]
+
+# --- commit: scope ---
 # Suggested from the last 20 commit subjects.
 [[extra_fields]]
 name = "scope"
@@ -180,7 +279,7 @@ prefetch.command = "git log -20 --pretty=format:%s"
 prefetch.extract_regex = "\\w+\\((?P<value>[^)]*)\\):"
 prefetch.deduplicate = true
 
-# --- ticket ---
+# --- commit: ticket ---
 # Default extracted from branch name, e.g. feat/PROJ-42_login -> PROJ-42.
 [[extra_fields]]
 name = "ticket"
@@ -190,6 +289,23 @@ required = false
 validation = "^[A-Z]+-[0-9]+$"
 prefetch.source = "branch"
 prefetch.extract_regex = "[A-Z]+-[0-9]+"
+
+# --- branch: service ---
+[[branch_extra_fields]]
+name = "service"
+prompt = "Service name"
+kind = "text"
+required = true
+
+# --- branch: version ---
+# Values extracted from existing local branch names.
+[[branch_extra_fields]]
+name = "version"
+prompt = "Version"
+kind = "select"
+prefetch.source = "branches"
+prefetch.extract_regex = "[0-9]+(?:-[0-9]+)+"
+prefetch.deduplicate = true
 ```
 
 For a fully annotated starting point, see `.rona.example.toml` in the repository root.
@@ -199,5 +315,5 @@ For a fully annotated starting point, see `.rona.example.toml` in the repository
 ## See Also
 
 - [Features](Features) — overview of what each option enables
-- [Command Reference](Command-Reference) — `--config` flag and all commands
+- [Command Reference](Command-Reference) — `-f`/`--config-file` flag and all commands
 - [FAQ](FAQ) — common configuration questions
