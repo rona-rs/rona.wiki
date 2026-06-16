@@ -23,6 +23,24 @@ rona -c -y                   # Skip confirmation
 rona -c -u                   # Unsigned commit
 ```
 
+## Undoing Changes
+
+Unstage files (non-destructive, working-tree edits are kept):
+```bash
+rona reset                   # Unstage everything (like git reset)
+rona reset src/main.rs       # Unstage a single file
+rona reset -i                # Pick staged files from a checklist
+```
+
+Discard working-tree changes (destructive, prompts for confirmation):
+```bash
+rona restore src/main.rs     # Discard a file's changes
+rona restore -i              # Pick changed files from a checklist
+rona restore -y src/main.rs  # Skip the confirmation prompt
+```
+
+Untracked files are never touched by `restore`.
+
 ## Branch Creation
 
 ```bash

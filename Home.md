@@ -16,6 +16,8 @@ All git operations in Rona delegate to the `git` CLI binary via `std::process::C
 | File status | `git status --porcelain=v1` |
 | Stage files | `git add -A` |
 | Unstage excluded files | `git rm --cached -- <files>` |
+| Unstage files (`reset`) | `git restore --staged -- <files>` (fallback: `git rm --cached`) |
+| Discard working-tree changes (`restore`) | `git restore -- <files>` |
 | Commit | `git commit -F commit_message.md` |
 | Amend | `git commit --amend -F commit_message.md` |
 | Commit count | `git rev-list --count HEAD` |

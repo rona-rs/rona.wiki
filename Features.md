@@ -26,6 +26,34 @@ rona -a "target/" "node_modules/"
 rona -a -i
 ```
 
+### Safe Unstage and Discard
+
+- `rona reset` unstages files (the inverse of `add`), non-destructively: working-tree edits are always preserved
+- `rona restore` discards working-tree changes, reverting files to their staged (or `HEAD`) state
+- Both mirror the interactive `add` (`-i`) pattern with a `MultiSelect` checklist
+- `restore` is destructive, so it asks for confirmation before discarding (skip with `-y`)
+- Untracked files are never touched by `restore` (git cannot restore them)
+
+```bash
+# Unstage everything currently staged (non-destructive)
+rona reset
+
+# Unstage a single file
+rona reset src/main.rs
+
+# Pick staged files to unstage from a checklist
+rona reset -i
+
+# Discard changes to a file (prompts for confirmation first)
+rona restore src/main.rs
+
+# Pick changed files to discard from a checklist
+rona restore -i
+
+# Skip the confirmation prompt
+rona restore -y src/main.rs
+```
+
 ### Structured Commit Messages
 
 - Interactive commit type selection

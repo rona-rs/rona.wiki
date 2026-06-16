@@ -12,7 +12,7 @@ rona completion fish > ~/.config/fish/completions/rona.fish
 
 Reload with `source ~/.config/fish/config.fish` or open a new terminal.
 
-Fish gets an extra completion: `rona -a <TAB>` lists files from `git status`, so you can interactively pick what to stage or exclude.
+Fish gets an extra completion: `rona -a <TAB>` (as well as `rona reset <TAB>` and `rona restore <TAB>`) lists files from `git status`, so you can interactively pick what to stage, unstage or discard.
 
 ### Bash
 
@@ -43,6 +43,8 @@ Once installed, press `<TAB>` after any partial command or flag:
 rona <TAB>              # list subcommands
 rona -g -<TAB>          # list flags for generate
 rona -a <TAB>           # list staged/unstaged files (Fish only)
+rona reset <TAB>        # list staged files to unstage (Fish only)
+rona restore <TAB>      # list changed files to discard (Fish only)
 ```
 
 ## Troubleshooting

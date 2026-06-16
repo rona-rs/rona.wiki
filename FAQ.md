@@ -53,6 +53,36 @@ rona -a "*.rs"
 rona -a "*.rs" "*.tmp" "*.log"
 ```
 
+### How do I unstage files?
+
+Use `rona reset`. It is non-destructive: working-tree edits are always preserved.
+```bash
+# Unstage everything currently staged (like git reset)
+rona reset
+
+# Unstage a single file
+rona reset src/main.rs
+
+# Pick staged files to unstage from a checklist
+rona reset -i
+```
+
+### How do I discard working-tree changes?
+
+Use `rona restore`. It is destructive, so it prompts for confirmation first (skip with `-y`). Untracked files are never touched.
+```bash
+# Discard changes to a file (prompts for confirmation)
+rona restore src/main.rs
+
+# Pick changed files to discard from a checklist
+rona restore -i
+
+# Skip the confirmation prompt
+rona restore -y src/main.rs
+```
+
+Running `rona restore` with no files and no `-i` is a deliberate no-op that prints a hint, since discarding every change at once is rarely intended.
+
 ### How do I generate a commit message?
 
 Use the `-g` flag:

@@ -326,6 +326,101 @@ rona -p --dry-run
 rona -p --force origin main
 ```
 
+### `reset`
+
+Unstage files (the inverse of `add`). This is non-destructive: working-tree edits are always preserved.
+
+```bash
+rona reset [FILES...] [-i] [--dry-run]
+```
+
+**Options:**
+- `-i, --interactive` - Pick which staged files to unstage from a checklist
+- `--dry-run` - Preview what files would be unstaged without modifying the index
+
+**Behavior:**
+- With explicit `FILES`, only those files are unstaged
+- With no arguments, every staged file is unstaged (like `git reset`)
+- With `-i`, a `MultiSelect` of staged files is shown and only the selected ones are unstaged
+- Working-tree changes are never discarded; only the index is touched
+- In a repository with no commits yet, it falls back from `git restore --staged` to `git rm --cached`
+- With nothing staged, `rona reset` and `rona reset -i` print "No staged files to unstage."
+
+**Examples:**
+```bash
+# Unstage everything currently staged (non-destructive)
+rona reset
+
+# Unstage a single file
+rona reset src/main.rs
+
+# Pick staged files to unstage from a checklist
+rona reset -i
+
+# Preview what would be unstaged without touching the index
+rona reset --dry-run
+```
+
+**Interactive mode (`-i`):**
+
+Each staged file is listed with a short status label (`new file`, `modified`, `deleted`, `renamed`, `copied`, `type change`):
+
+```
+> Select files to unstage
+  [x] modified    src/cli.rs
+  [ ] new file    notes.txt
+Unstaged 1 files.
+```
+
+Use the arrow keys to move, space to toggle a file, and enter to confirm.
+
+### `restore`
+
+Discard working-tree changes, reverting files to their staged (or `HEAD`) state. This is destructive, so a confirmation prompt is shown before anything is discarded unless `-y`/`--yes` or `--dry-run` is passed.
+
+```bash
+rona restore [FILES...] [-i] [-y | --yes] [--dry-run]
+```
+
+**Options:**
+- `-i, --interactive` - Pick which changed tracked files to discard from a checklist
+- `-y, --yes` - Skip the confirmation prompt
+- `--dry-run` - Preview what files would be discarded without changing anything (no prompt)
+
+**Behavior:**
+- With explicit `FILES`, only those files are discarded (after confirmation)
+- With `-i`, a `MultiSelect` of changed tracked files is shown and only the selected ones are discarded
+- Running it with neither `FILES` nor `-i` is a deliberate no-op that prints a hint, since discarding every change at once is rarely intended
+- Untracked files are never touched (git cannot restore them)
+- Declining the confirmation prompt prints "Restore cancelled." and changes nothing
+
+**Examples:**
+```bash
+# Discard changes to a file (prompts for confirmation first)
+rona restore src/main.rs
+
+# Pick changed files to discard from a checklist
+rona restore -i
+
+# Skip the confirmation prompt
+rona restore -y src/main.rs
+
+# Preview what would be discarded without changing anything
+rona restore --dry-run src/main.rs
+```
+
+**Interactive mode (`-i`):**
+
+Each changed tracked file is listed with a short status label (untracked files are excluded):
+
+```
+> Select files to restore
+  [x] modified    src/cli.rs
+  [ ] deleted     old_module.rs
+? Discard working-tree changes to 1 file(s)? This cannot be undone. (y/N)
+Restored 1 files.
+```
+
 ### `set-editor` (`-s`)
 
 Set the default editor for commit messages.
