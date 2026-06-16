@@ -48,15 +48,18 @@ Result: branch `staging/scrapers/2-15-6` created and checked out.
 
 ### `add-with-exclude` (`-a`)
 
-Add files to Git staging while excluding specified patterns.
+Add files to Git staging while excluding specified patterns, or pick files interactively from a checklist.
 
 ```bash
 rona add-with-exclude <pattern(s)> [--dry-run]
 # or
 rona -a <pattern(s)> [--dry-run]
+# or interactively
+rona -a -i [--dry-run]
 ```
 
 **Options:**
+- `-i, --interactive` - Pick which changed files to stage from a checklist instead of using exclude patterns
 - `--dry-run` - Preview what files would be added without actually staging them
 
 **Examples:**
@@ -66,7 +69,24 @@ rona -a "*.rs" "*.tmp"
 
 # Preview what would be staged
 rona -a "*.rs" --dry-run
+
+# Pick files to stage from a MultiSelect checklist
+rona -a -i
 ```
+
+**Interactive mode (`-i`):**
+
+Instead of describing what to leave out with exclude patterns, pick exactly what to stage from a checklist of changed files (similar to `git add -p` or the lazygit file selector). Untracked, modified, type-changed and deleted files are all listed with a short status label:
+
+```
+> Select files to stage
+  [x] modified    src/cli.rs
+  [ ] untracked   notes.txt
+  [x] deleted     old_module.rs
+  [ ] modified    README.md
+```
+
+Use the arrow keys to move, space to toggle a file, and enter to confirm. When `-i` is used, any exclude patterns are ignored.
 
 ### `commit` (`-c`)
 

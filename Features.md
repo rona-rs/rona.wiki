@@ -10,6 +10,7 @@ Rona comes with a rich set of features designed to enhance your Git workflow. He
 - Support for multiple exclusion patterns
 - Directory-based staging
 - Smart file tracking
+- Interactive checklist staging (`-i`) as an additive alternative to exclusion
 
 ```bash
 # Exclude Rust files
@@ -20,6 +21,9 @@ rona -a "*.rs" "*.tmp" "*.log"
 
 # Exclude directories
 rona -a "target/" "node_modules/"
+
+# Pick files to stage from a checklist (git add -p / lazygit style)
+rona -a -i
 ```
 
 ### Structured Commit Messages

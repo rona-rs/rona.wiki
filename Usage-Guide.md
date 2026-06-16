@@ -5,6 +5,7 @@
 1. Stage files:
 ```bash
 rona -a "*.rs" "*.log"      # Exclude patterns
+rona -a -i                   # Pick files from a checklist
 ```
 
 2. Generate commit message:
