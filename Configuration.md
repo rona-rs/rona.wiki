@@ -8,8 +8,9 @@ Rona is configured through TOML files. All settings are optional — Rona works 
 |---|---|---|
 | 1 (highest) | `./.rona.toml` | Current project |
 | 2 | Extended file(s) declared via `extends` | Shared base config |
-| 3 | `~/.config/rona.toml` | All projects for this user |
-| 4 (lowest) | `~/.config/rona/config.toml` | Legacy global path (still supported) |
+| 3 | File(s) pulled in by a matching `[[overrides]]` entry | Every project under a given directory |
+| 4 | `~/.config/rona.toml` | All projects for this user |
+| 5 (lowest) | `~/.config/rona/config.toml` | Legacy global path (still supported) |
 
 Project-level settings override global ones. You can also bypass this hierarchy entirely with the `-f`/`--config-file <PATH>` global flag, which loads only the specified file (and works before or after any subcommand).
 
@@ -40,6 +41,69 @@ You can also extend and override selectively:
 ```toml
 extends = "~/configs/rona-base.toml"
 editor = "vim"   # overrides whatever editor is set in the base
+```
+
+---
+
+### `[[overrides]]`
+
+Where `extends` is declared by the project that wants a shared base, `[[overrides]]` works in the opposite direction: the global config declares that any repository under a given directory should pick up an extra config file. The repositories themselves need no `.rona.toml` at all.
+
+```toml
+# ~/.config/rona.toml
+editor = "nano"
+
+# When run anywhere under ~/Affluences, layer in the referenced config.
+[[overrides]]
+path = "~/Affluences/**"
+config = "~/Affluences/afl-notes/selfnotes.config"
+
+[[overrides]]
+path = "~/oss"
+config = "~/configs/rona-oss.toml"
+```
+
+| Key | Meaning |
+|---|---|
+| `path` | Glob matched against the directory Rona runs from. A leading `~/` expands to your home directory. |
+| `config` | The config file to layer in. Relative paths resolve against the file declaring the override; `~/` expands. |
+
+**Matching rules:**
+- `~/Affluences/**` matches `~/Affluences` itself and every directory beneath it.
+- A pattern with no wildcard (`~/oss`) matches that directory and all of its descendants.
+- Matching is against the current working directory, not the repository root, so an override applies from any subdirectory of a covered repository.
+- On Windows, `/` and `\` are interchangeable in patterns, and matching is case-insensitive.
+
+**Windows paths in TOML:** a backslash starts an escape sequence inside a double-quoted string, so `path = "C:\Users\me\work\**"` is *invalid TOML* (`\U` is not a valid escape) and Rona will report a parse error. Use forward slashes, or a TOML literal string:
+
+```toml
+[[overrides]]
+path = 'C:\Users\me\work\**'   # single quotes: backslashes are literal
+config = 'C:\Users\me\work\shared-rona.toml'
+
+# equivalent, and simpler
+[[overrides]]
+path = "C:/Users/me/work/**"
+config = "C:/Users/me/work/shared-rona.toml"
+```
+
+**Behaviour:**
+- Overrides are read from the global configs only (`~/.config/rona.toml` and the legacy `~/.config/rona/config.toml`), never from project configs. Resolution is therefore never recursive.
+- Every matching override applies, in declaration order, so a later entry wins over an earlier one.
+- The referenced file may itself use `extends`; its whole chain is layered in base-first.
+- If the referenced file does not exist, the override is skipped silently. Use `rona config -w` to check what is actually being loaded.
+
+**Precedence**, lowest to highest: legacy global config, global config, matching `[[overrides]]` targets, the project config's `extends` chain, then `./.rona.toml`. So an override beats your global settings but a project `.rona.toml` still beats the override.
+
+`rona config -w` lists each active override alongside the pattern that matched it:
+
+```text
+  ✓ [priority 2] /Users/you/.config/rona.toml
+    └─ Global config (active)
+  ✓ [priority 3] /Users/you/Affluences/afl-notes/selfnotes.config
+    └─ Override config (path = "~/Affluences/**") (active)
+  ○ [priority 5] /Users/you/Affluences/some-repo/.rona.toml
+    └─ Project config (not found)
 ```
 
 ---

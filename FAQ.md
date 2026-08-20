@@ -208,9 +208,24 @@ Create a `.commitignore` file in your repository root with patterns to exclude.
 
 Rona reads configuration from multiple locations (in order of priority):
 1. Project-level: `.rona.toml` (in your repository root) - **highest priority**
-2. User-level: `~/.config/rona.toml`
-3. Legacy path: `~/.config/rona/config.toml` (supported for backward compatibility)
-4. Built-in defaults - **lowest priority**
+2. Any file the project config pulls in via `extends`
+3. Any file pulled in by a matching `[[overrides]]` entry declared in a global config
+4. User-level: `~/.config/rona.toml`
+5. Legacy path: `~/.config/rona/config.toml` (supported for backward compatibility)
+6. Built-in defaults - **lowest priority**
+
+### How do I apply one config to every repository under a directory?
+
+Declare an `[[overrides]]` entry in your global config. Any time Rona runs from a directory matching `path`, the file named by `config` is layered in on top of your global settings, without those repositories needing a `.rona.toml`:
+
+```toml
+# ~/.config/rona.toml
+[[overrides]]
+path = "~/work/**"
+config = "~/work/shared-rona.toml"
+```
+
+The pattern matches the directory Rona runs from, so it applies from any subdirectory of a covered repository. A project's own `.rona.toml` still wins over the override. See [Configuration](Configuration) for the full matching rules.
 
 ### How do I check which configuration file is being used?
 

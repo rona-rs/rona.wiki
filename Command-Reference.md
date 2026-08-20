@@ -218,9 +218,27 @@ rona config which --effective
 rona config -w -e
 ```
 
+**Output:**
+
+Each row shows a config layer, its priority, whether it exists, and where it came from. Layers pulled in by a `[[overrides]]` entry are labelled with the `path` pattern that matched the current directory:
+
+```text
+  ○ [priority 1] /Users/you/.config/rona/config.toml
+    └─ Legacy global config (not found)
+  ✓ [priority 2] /Users/you/.config/rona.toml
+    └─ Global config (active)
+  ✓ [priority 3] /Users/you/Affluences/afl-notes/selfnotes.config
+    └─ Override config (path = "~/Affluences/**") (active)
+  ○ [priority 5] /Users/you/Affluences/some-repo/.rona.toml
+    └─ Project config (not found)
+```
+
+Priority is a layer identifier, not a row number, so gaps in the sequence are normal (priority 4 is the project config's `extends` chain, absent above).
+
 **Use Cases:**
 - Debugging configuration issues
 - Verifying which config file takes precedence (local vs global)
+- Checking which `[[overrides]]` entries match the current directory, and which pattern pulled each one in
 - Checking effective configuration values
 
 ### `generate` (`-g`)
@@ -623,9 +641,11 @@ See the [Configuration](Configuration) page for the complete reference, includin
 
 **Configuration Precedence:**
 1. Project-level config (`.rona.toml`) — highest priority
-2. Global config (`~/.config/rona.toml`)
-3. Legacy global config (`~/.config/rona/config.toml`)
-4. Built-in defaults — lowest priority
+2. Files pulled in by the project config's `extends` chain
+3. Files pulled in by a matching `[[overrides]]` entry declared in a global config
+4. Global config (`~/.config/rona.toml`)
+5. Legacy global config (`~/.config/rona/config.toml`)
+6. Built-in defaults — lowest priority
 
 ## Next Steps
 

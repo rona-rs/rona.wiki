@@ -90,7 +90,18 @@ rona sync -n feature/new     # Create new branch
 
 Rona reads `.rona.toml` (project) and `~/.config/rona.toml` (global). Project settings take precedence.
 
-See the [Configuration](Configuration) page for the full reference — editor, commit types, templates, extra fields, and prompt ordering.
+A global `[[overrides]]` entry can apply an extra config to every repository under a given directory, without those repositories needing their own `.rona.toml`:
+
+```toml
+# ~/.config/rona.toml
+[[overrides]]
+path = "~/work/**"
+config = "~/work/shared-rona.toml"
+```
+
+Run `rona config -w` to see exactly which files are loaded from the current directory.
+
+See the [Configuration](Configuration) page for the full reference — editor, commit types, templates, extra fields, prompt ordering, `extends`, and `[[overrides]]`.
 
 ## Extra Fields
 

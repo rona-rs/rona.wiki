@@ -285,6 +285,7 @@ field_order = ["message", "scope", "ticket"]
 - Custom commit types
 - Template configuration
 - Project-level and global settings
+- Shared base configs via `extends`, and directory-scoped configs via `[[overrides]]`
 - Backward compatibility with old config paths
 - Automatic directory creation for configuration files
 
