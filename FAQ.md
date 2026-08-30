@@ -6,10 +6,17 @@ This page answers common questions about Rona. If you don't find your question h
 
 ### How do I install Rona?
 
-The easiest way to install Rona is using Cargo:
+On macOS and Linux, Homebrew is the easiest way:
 ```bash
-cargo install rona
+brew install rona-rs/rona/rona
 ```
+
+With a Rust toolchain, `cargo binstall` fetches a pre-built binary and skips the compile:
+```bash
+cargo binstall rona
+```
+
+`cargo install rona` also works, but it compiles from source.
 
 For more details, see the [Installation](Installation) guide.
 
@@ -23,8 +30,10 @@ For more details, see the [Installation](Installation) guide.
 
 To update Rona to the latest version:
 ```bash
-cargo install rona --force
+cargo binstall --force rona   # or: cargo install rona --force
 ```
+
+With Homebrew, use `brew upgrade rona`.
 
 ## Usage
 

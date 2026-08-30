@@ -7,7 +7,12 @@ Homebrew:
 brew install rona-rs/rona/rona
 ```
 
-Cargo:
+cargo-binstall, which downloads a pre-built binary instead of compiling:
+```bash
+cargo binstall rona
+```
+
+Cargo, which compiles from source:
 ```bash
 cargo install rona
 ```
@@ -18,6 +23,8 @@ git clone https://github.com/rona-rs/rona.git
 cd rona
 cargo build --release
 ```
+
+Pre-built binaries are published for `x86_64-unknown-linux-gnu`, `x86_64-apple-darwin`, and `aarch64-apple-darwin`. On any other target `cargo binstall` compiles from source, exactly like `cargo install`.
 
 ## Setup
 
