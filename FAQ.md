@@ -187,6 +187,45 @@ Setting `merge_branch_and_commit_types = true` appends your `commit_types` value
 
 It scans all local branch names and applies `extract_regex` to each, giving you a select list populated with values already present in the repo (for example version strings from existing branches). It is mainly useful in `[[branch_extra_fields]]`.
 
+### How do I open a pull request?
+
+Run `rona pr` on your feature branch. Rona writes the request to `pr_description.md`, opens your editor, pushes the branch, and opens the request.
+
+```bash
+rona pr
+rona pr --draft --target develop
+rona pr --dry-run            # Preview without opening anything
+```
+
+`rona mr` and `rona pull-request` are aliases of the same command.
+
+### How does `rona pr` decide the title?
+
+The first `# Heading` of the document is the title. Everything below it is the description. A new document starts with a heading built from `pr_title_template`, which defaults to the subject of the last commit. Edit it in place, or pass `--title` to override it.
+
+### Which backend does `rona pr` use?
+
+Rona reads the forge from the remote URL, then picks a backend from the binaries you have. GitHub uses `gh`, or a web form without it. GitLab uses `glab`, or GitLab push options without it. Bitbucket uses a web form.
+
+Force one with `--backend gh`, `--backend glab`, `--backend push-options`, or `--backend browser`. `--web` is the short form of the last one. Set `pr_backend` to make the choice permanent.
+
+### `rona pr` says it cannot tell which forge my host is
+
+Rona reads the forge from the hostname. A self-hosted instance at `git.company.com` does not name its product, so set the forge yourself:
+
+```toml
+# .rona.toml
+pr_forge = "gitlab"
+```
+
+### Where does the description template come from?
+
+Rona looks for the request template of the repository, under `.github/PULL_REQUEST_TEMPLATE.md` or `.gitlab/merge_request_templates/`. With several templates, it asks which one to use. With none, the file starts with the heading alone.
+
+### Does `pr_description.md` end up in a commit?
+
+No. Rona adds it to `.git/info/exclude` the first time it writes the file.
+
 ## Configuration
 
 ### How do I change the default editor?

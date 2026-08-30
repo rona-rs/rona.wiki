@@ -28,6 +28,10 @@ All git operations in Rona delegate to the `git` CLI binary via `std::process::C
 | Rebase | `git rebase <branch>` |
 | Switch branch | `git switch <branch>` |
 | Create branch | `git switch -c <branch>` |
+| Remote URL | `git remote get-url <remote>` |
+| Default branch of a remote | `git symbolic-ref --short refs/remotes/<remote>/HEAD` |
+| Last commit subject | `git log -1 --pretty=%s` |
+| Open a merge request | `git push -o merge_request.create ...` |
 
 GPG signing is handled by git's own configuration (`commit.gpgsign`, `user.signingkey`). Rona checks for a configured signing key via `git config --get user.signingkey` and passes `--no-gpg-sign` when `--unsigned` is requested.
 
@@ -50,6 +54,8 @@ cargo build --release
 - [Installation](Installation)
 - [Configuration](Configuration)
 - [Usage Guide](Usage-Guide)
+- [Command Reference](Command-Reference)
+- [Features](Features)
 - [Contributing](Contributing)
 
 ## Support

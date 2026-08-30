@@ -344,6 +344,115 @@ rona -p --dry-run
 rona -p --force origin main
 ```
 
+### `pr` (`mr`, `pull-request`)
+
+Open a pull request, or a merge request on GitLab, for the current branch.
+
+```bash
+rona pr [OPTIONS]
+# or
+rona mr [OPTIONS]
+```
+
+One Markdown document holds the whole request. The first `# Heading` is the title. Everything below it is the description.
+
+**Options:**
+- `-t, --target <BRANCH>` - Branch to target. Defaults to `pr_target`, then the default branch of the remote
+- `-T, --title <TITLE>` - Title of the request. Overrides the document heading
+- `-b, --body-file <PATH>` - Markdown file that holds the whole request. Skips the editor
+- `-d, --draft` - Open the request as a draft
+- `-l, --label <LABEL>` - Label to apply. Repeat the flag for several labels
+- `-r, --reviewer <USER>` - Reviewer to request. Repeat the flag for several reviewers
+- `-A, --assignee <USER>` - Assignee to set. Repeat the flag for several assignees
+- `--backend <BACKEND>` - Backend used to open the request: `auto`, `gh`, `glab`, `push-options`, or `browser`
+- `--remote <NAME>` - Remote to open the request against. Defaults to `pr_remote`, then `origin`
+- `-w, --web` - Open the pre-filled web form. Short form of `--backend browser`
+- `--no-edit` - Use the request document as it is, without opening the editor
+- `--no-push` - Do not push the source branch before opening the request
+- `-y, --yes` - Skip the confirmation prompt
+- `--dry-run` - Show what would be opened without opening anything
+
+The target, title, backend, remote, draft state, labels, reviewers, and assignees all have a config counterpart. The flag always wins. See [Configuration](Configuration#pull-requests).
+
+**Behavior:**
+- Rona writes the request to `pr_description.md` at the repository root, then opens your editor
+- A new file starts from the request template of the repository. With several templates, Rona asks which one to use
+- The heading of a new file comes from `pr_title_template`, which defaults to the subject of the last commit
+- `pr_description.md` is added to `.git/info/exclude`, so it never reaches a commit
+- Rona pushes the source branch before it opens the request. The `push-options` backend carries the branch itself, so no separate push happens
+- A confirmation prompt shows the forge, the two branches, the title, and the backend
+- Rona prints the URL of the request when the backend returns one
+
+**Backends:**
+
+| Backend | How the request is opened |
+|---|---|
+| `gh` | `gh pr create` |
+| `glab` | `glab mr create` |
+| `push-options` | `git push -o merge_request.create ...`, GitLab only |
+| `browser` | A pre-filled web form in your browser |
+
+With `auto`, Rona picks the backend from the remote and from the binaries you have:
+
+| Forge | Binary present | Backend chosen |
+|---|---|---|
+| GitHub | `gh` | `gh` |
+| GitHub | none | `browser` |
+| GitLab | `glab` | `glab` |
+| GitLab | none | `push-options` |
+| Bitbucket | any | `browser` |
+
+Push options need no extra binary and no separate login, so they come before the browser on GitLab.
+
+A backend cannot always carry every field. Rona prints a warning when it drops one. Push options cannot set reviewers. The GitLab web form takes only the branches, the title, and the description. The Bitbucket web form takes only the branches.
+
+When Rona cannot tell which forge a host belongs to, it stops and asks you to set `pr_forge` or `pr_backend`.
+
+**Description templates:**
+
+Rona seeds a new `pr_description.md` from the templates of the repository:
+
+| Forge | Paths searched |
+|---|---|
+| GitHub, Bitbucket | `.github/PULL_REQUEST_TEMPLATE.md`, `PULL_REQUEST_TEMPLATE.md`, `docs/PULL_REQUEST_TEMPLATE.md`, and every `.md` file in `.github/PULL_REQUEST_TEMPLATE/` |
+| GitLab | `.gitlab/merge_request_templates/Default.md`, and every `.md` file in `.gitlab/merge_request_templates/` |
+
+With no template, the file starts with the heading alone.
+
+**Examples:**
+```bash
+# Write the request in your editor, then open it
+rona pr
+
+# Open a draft against develop
+rona pr --draft --target develop
+
+# Add two labels and a reviewer
+rona pr -l bug -l urgent -r tomplanche
+
+# Send a file written before, without the editor and without the prompt
+rona pr --body-file PRs/my_feature.md -y
+
+# Open the pre-filled web form instead of a CLI backend
+rona pr --web
+
+# Print the command that would run, and change nothing
+rona pr --dry-run
+```
+
+**Request document:**
+
+```markdown
+# [FEAT] Add the pr command
+
+## Summary
+
+- One Markdown file holds the whole request.
+- The first heading is the title.
+```
+
+Rona sends `[FEAT] Add the pr command` as the title. The description starts at `## Summary`.
+
 ### `reset`
 
 Unstage files (the inverse of `add`). This is non-destructive: working-tree edits are always preserved.
@@ -627,9 +736,17 @@ rona config -c local -e
 rona -f .rona-release.toml branch
 ```
 
+12. **Branch, commit, push, and open the request:**
+```bash
+rona branch
+rona -a "src/" -g -c -p
+rona pr
+```
+
 ## Configuration Files
 
 - `commit_message.md`: Commit message template (generated by `rona -g`)
+- `pr_description.md`: Pull/merge request document (generated by `rona pr`)
 - `.commitignore`: File patterns to ignore (generated by `rona -g`)
 - `.rona.toml` (project-level): Project-specific Rona configuration
 - `~/.config/rona.toml` (global): User-level Rona configuration

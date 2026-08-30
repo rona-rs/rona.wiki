@@ -142,6 +142,36 @@ rona sync -n feature/new-work
 rona sync --dry-run
 ```
 
+### Pull and Merge Requests
+
+- One Markdown document holds the whole request, title and description together
+- The first `# Heading` is the title
+- New documents start from the request template of the repository
+- Four backends: `gh`, `glab`, GitLab push options, and a pre-filled web form
+- Rona reads the forge from the remote URL and picks a backend from the binaries you have
+- Labels, reviewers, assignees, and draft state, from flags or from the config
+- Rona warns when a backend cannot carry a field instead of dropping it in silence
+
+```bash
+# Write the request in your editor, then open it
+rona pr
+
+# Open a draft against develop
+rona pr --draft --target develop
+
+# Add labels and a reviewer
+rona pr -l bug -r alice
+
+# Send a file written before
+rona pr --body-file PRs/my_feature.md -y
+
+# Open the pre-filled web form
+rona pr --web
+
+# Preview the command without opening anything
+rona pr --dry-run
+```
+
 ### Interactive Commit Type Selection
 
 - Predefined commit types (defaults)
@@ -332,10 +362,11 @@ rona branch -f .rona-release.toml
 
 ### Feature Development
 ```bash
-git checkout -b feature/new-feature
+rona branch          # Select 'feat' type
 rona -a "src/" "tests/"
-rona -g  # Select 'feat' type
+rona -g              # Select 'feat' type
 rona -c -p
+rona pr              # Open the pull request
 ```
 
 ### Bug Fixes

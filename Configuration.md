@@ -318,6 +318,140 @@ When a field is skipped (optional + user chose `(none)`), the variable is absent
 
 ---
 
+## Pull Requests
+
+These options configure `rona pr`, which opens a pull request or a merge request for the current branch. Most options have a command line counterpart. The flag always wins.
+
+### `pr_title_template`
+
+```toml
+pr_title_template = "{branch_type}: {commit_subject}"
+```
+
+Seeds the heading Rona writes into a new `pr_description.md`. Uses the same variable substitution and conditional block syntax as `template`. When absent, Rona defaults to `{commit_subject}`.
+
+**Built-in variables available in PR title templates:**
+
+| Variable | Value |
+|---|---|
+| `{branch_name}` | Name of the current branch |
+| `{branch_type}` | Type prefix of the current branch, such as `feat` in `feat/login` |
+| `{title}` | Free-text title entered by the user |
+| `{target_branch}` | Branch the request targets |
+| `{commit_subject}` | Subject of the last commit |
+| `{date}` | Today's date as `YYYY-MM-DD` |
+| `{time}` | Current time as `HH:MM:SS` |
+| `{author}` | Git author name (from `git config`) |
+| `{email}` | Git author email (from `git config`) |
+
+Any field defined under `[[pr_extra_fields]]` is also available as `{name}`.
+
+The default template needs no prompt at all. Reference `{title}` to add an interactive title prompt before the editor opens. You can always edit the heading in the editor afterwards.
+
+---
+
+### `pr_backend`
+
+```toml
+pr_backend = "auto"
+```
+
+Backend used to open the request: `auto`, `gh`, `glab`, `push-options`, or `browser`. Defaults to `auto`, which picks from the detected forge and the binaries you have. The [Command Reference](Command-Reference) lists what each backend runs and what it cannot carry.
+
+---
+
+### `pr_target`
+
+```toml
+pr_target = "main"
+```
+
+Branch a request targets by default. When absent, Rona reads the default branch of the remote from `refs/remotes/<remote>/HEAD`. Without that reference, it falls back to the first of `main`, `master`, or `develop` that exists on the remote.
+
+---
+
+### `pr_remote`
+
+```toml
+pr_remote = "origin"
+```
+
+Remote a request is opened against. Defaults to `origin`.
+
+---
+
+### `pr_forge`
+
+```toml
+pr_forge = "gitlab"
+```
+
+Forge behind the remote: `github`, `gitlab`, or `bitbucket`. Rona reads the forge from the remote URL. Set this key only for a self-hosted instance whose hostname does not name the product, such as `git.company.com`.
+
+---
+
+### `pr_draft`
+
+```toml
+pr_draft = true
+```
+
+Opens every request from this project as a draft. Defaults to `false`.
+
+---
+
+### `pr_labels`, `pr_reviewers`, `pr_assignees`
+
+```toml
+pr_labels    = ["needs-review"]
+pr_reviewers = ["alice"]
+pr_assignees = ["bob"]
+```
+
+Applied to every request opened from this project. Values from the `-l`, `-r`, and `-A` flags are added to these lists. Rona keeps each value once.
+
+---
+
+### `pr_field_order`
+
+```toml
+pr_field_order = ["ticket", "title"]
+```
+
+Controls the sequence of prompts shown by `rona pr`. Works the same as `field_order` for commits: the reserved name `"title"` positions the built-in title prompt, and any `pr_extra_fields` entry not listed is appended at the end.
+
+---
+
+### `[pr_title]`
+
+```toml
+[pr_title]
+prompt     = "Request title"
+validation = "^\\S"
+disabled   = false
+```
+
+Overrides the built-in title prompt of `rona pr`. Same shape as the built-in overrides for commits. Set `disabled = true` to skip the prompt, which leaves `{title}` empty.
+
+---
+
+## PR Extra Fields
+
+`[[pr_extra_fields]]` entries add project-specific prompts to `rona pr`. Each field becomes a template variable using its `name`. The options are identical to `[[extra_fields]]`.
+
+```toml
+[[pr_extra_fields]]
+name   = "ticket"
+prompt = "Ticket"
+kind   = "text"
+prefetch.source        = "branch"
+prefetch.extract_regex = "[A-Z]+-[0-9]+"
+```
+
+Rona prompts only for the fields that `pr_title_template` actually uses. It skips any other field and prints a note. A title template with no variables opens the editor with no prompt at all.
+
+---
+
 ## Full Example
 
 ```toml
@@ -330,6 +464,12 @@ field_order = ["scope", "message", "ticket"]
 branch_template = "{branch_type}/{service}/{version}"
 branch_types = ["staging", "production"]
 branch_field_order = ["service", "version"]
+
+# Pull / merge request settings
+pr_title_template = "{?ticket}[{ticket}] {/ticket}{commit_subject}"
+pr_backend = "auto"
+pr_target = "main"
+pr_labels = ["needs-review"]
 
 # --- commit: scope ---
 # Suggested from the last 20 commit subjects.
@@ -370,6 +510,15 @@ kind = "select"
 prefetch.source = "branches"
 prefetch.extract_regex = "[0-9]+(?:-[0-9]+)+"
 prefetch.deduplicate = true
+
+# --- pr: ticket ---
+# Default extracted from branch name, e.g. feat/PROJ-42_login -> PROJ-42.
+[[pr_extra_fields]]
+name = "ticket"
+prompt = "Ticket reference"
+kind = "text"
+prefetch.source = "branch"
+prefetch.extract_regex = "[A-Z]+-[0-9]+"
 ```
 
 For a fully annotated starting point, see `.rona.example.toml` in the repository root.

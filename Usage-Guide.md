@@ -23,6 +23,12 @@ rona -c -y                   # Skip confirmation
 rona -c -u                   # Unsigned commit
 ```
 
+4. Open the pull request:
+```bash
+rona pr                      # Write the request, then open it
+rona pr --draft              # Open it as a draft
+```
+
 ## Undoing Changes
 
 Unstage files (non-destructive, working-tree edits are kept):
@@ -85,6 +91,31 @@ rona sync -r                 # Rebase instead
 rona sync -b develop         # From different branch
 rona sync -n feature/new     # Create new branch
 ```
+
+## Pull and Merge Requests
+
+```bash
+rona pr                      # Write the request in your editor, then open it
+rona pr --draft -t develop   # Draft, against develop
+rona pr -l bug -r alice      # Add a label and a reviewer
+rona pr -b PRs/feature.md -y # Send a file written before
+rona pr --web                # Open the pre-filled web form
+rona pr --dry-run            # Preview without opening anything
+```
+
+Rona writes the request to `pr_description.md` and opens your editor. The first `# Heading` is the title. Everything below it is the description.
+
+```markdown
+# [FEAT] Add the pr command
+
+## Summary
+
+- One Markdown file holds the whole request.
+```
+
+The file starts from the request template of the repository, under `.github/` or `.gitlab/`. Rona pushes the branch, then opens the request with `gh`, `glab`, GitLab push options, or a web form, depending on the remote and on the binaries you have.
+
+The aliases `rona mr` and `rona pull-request` run the same command.
 
 ## Configuration
 
@@ -149,6 +180,7 @@ Feature:
 rona -a "src/"
 rona -g -i
 rona -c -p
+rona pr
 ```
 
 Bug fix:
