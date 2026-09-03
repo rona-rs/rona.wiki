@@ -24,7 +24,7 @@ cd rona
 cargo build --release
 ```
 
-Pre-built binaries are published for `x86_64-unknown-linux-gnu`, `x86_64-apple-darwin`, and `aarch64-apple-darwin`. On any other target `cargo binstall` compiles from source, exactly like `cargo install`.
+Pre-built binaries are published for `x86_64-unknown-linux-gnu`, `x86_64-unknown-linux-musl`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`, and `aarch64-apple-darwin`. The musl build is the static one that Alpine and other musl distributions need. On any other target, Windows included, `cargo binstall` compiles from source, exactly like `cargo install`.
 
 ## Setup
 

@@ -6,13 +6,13 @@ Rona is configured through TOML files. All settings are optional — Rona works 
 
 | Priority | Path | Scope |
 |---|---|---|
-| 1 (highest) | `./.rona.toml` | Current project |
+| 1 (highest) | `.rona.toml` | Current project (searched from the current directory up to the repository root) |
 | 2 | Extended file(s) declared via `extends` | Shared base config |
 | 3 | File(s) pulled in by a matching `[[overrides]]` entry | Every project under a given directory |
 | 4 | `~/.config/rona.toml` | All projects for this user |
 | 5 (lowest) | `~/.config/rona/config.toml` | Legacy global path (still supported) |
 
-Project-level settings override global ones. You can also bypass this hierarchy entirely with the `-f`/`--config-file <PATH>` global flag, which loads only the specified file (and works before or after any subcommand).
+Project-level settings override global ones. Rona looks for `.rona.toml` in the directory you run it from and then in each parent directory, stopping at the repository root, so the project config still applies when you work in a subdirectory. The nearest file wins, and a config outside the repository is never used. You can also bypass this hierarchy entirely with the `-f`/`--config-file <PATH>` global flag, which loads only the specified file (and works before or after any subcommand).
 
 **TOML ordering constraint**: In TOML, every key-value pair that appears after a `[[extra_fields]]` or `[[branch_extra_fields]]` header belongs to that array item, not the top-level table. Always declare `editor`, `commit_types`, `template`, `field_order`, and all branch-related top-level keys **before** any `[[extra_fields]]` or `[[branch_extra_fields]]` entry.
 
