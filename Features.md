@@ -123,6 +123,7 @@ rona -f .rona-release.toml branch
 - Support for both merge and rebase strategies
 - Pull latest changes from source branch
 - Create new branches before syncing
+- Local changes stashed and restored around the branch switch
 - Safe operations with dry-run mode
 
 ```bash
@@ -140,6 +141,9 @@ rona sync -n feature/new-work
 
 # Preview sync operations
 rona sync --dry-run
+
+# Fail on local changes instead of stashing them
+rona sync --no-stash
 ```
 
 ### Pull and Merge Requests

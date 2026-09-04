@@ -580,15 +580,20 @@ rona sync [OPTIONS]
 - `-b, --branch <BRANCH>` - Source branch to sync from (defaults to "main")
 - `-r, --rebase` - Use rebase instead of merge for synchronization
 - `-n, --new-branch <NAME>` - Create a new branch before syncing
+- `--no-stash` - Keep local changes in place instead of stashing them during the sync
 - `--dry-run` - Preview sync operations without making changes
 - `-v, --verbose` - Show detailed operation information
 
 **Behavior:**
-1. If `--new-branch` is specified, creates and switches to the new branch
-2. Switches to the source branch (default: "main")
-3. Pulls latest changes from remote
-4. Switches back to the target branch
-5. Merges (or rebases with `-r`) the source branch into the current branch
+1. Stashes local changes to tracked files, if there are any, so the branch switch can go through
+2. If `--new-branch` is specified, creates and switches to the new branch
+3. Switches to the source branch (default: "main")
+4. Pulls latest changes from remote
+5. Switches back to the target branch
+6. Merges (or rebases with `-r`) the source branch into the current branch
+7. Restores the stashed changes, with the staged and unstaged split intact
+
+Untracked files stay where they are: git carries them across a branch switch on its own. If any step fails, the changes stay in the stash and rona prints how to restore them.
 
 **Examples:**
 ```bash
@@ -612,6 +617,9 @@ rona sync -n feature/new-work -b develop -r
 
 # Preview what would happen without making changes
 rona sync --dry-run
+
+# Fail on local changes instead of stashing them
+rona sync --no-stash
 
 # Verbose output showing all operations
 rona sync -v
